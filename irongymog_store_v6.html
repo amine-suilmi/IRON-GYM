@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>IRON GYM OG</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Barlow',sans-serif;background:#fff;color:#111;font-size:15px;}
+:root{--y:#f5c518;--black:#111;--gray:#f4f4f4;--border:#e8e8e8;--muted:#888;--red:#e53e3e;}
+#app{height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+#top-nav{background:#fff;border-bottom:1px solid var(--border);padding:0 14px;height:54px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:50;}
+.nav-logo{display:flex;align-items:center;gap:8px;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.04em;color:var(--black);cursor:pointer;}
+.nav-logo span{color:var(--y);}
+.nav-icons{display:flex;align-items:center;gap:14px;}
+.nav-icons button{background:none;border:none;cursor:pointer;font-size:20px;position:relative;color:var(--black);display:flex;align-items:center;}
+.badge-dot{position:absolute;top:-4px;right:-4px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid #fff;}
+.cart-num{position:absolute;top:-6px;right:-8px;background:var(--y);color:var(--black);font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Barlow',sans-serif;padding:0 3px;}
+#search-bar{padding:8px 14px;background:#fff;border-bottom:1px solid var(--border);flex-shrink:0;}
+.search-inner{display:flex;align-items:center;background:var(--gray);border-radius:10px;padding:0 12px;gap:8px;height:38px;}
+.search-inner input{flex:1;border:none;background:none;font-family:'Barlow',sans-serif;font-size:14px;font-weight:500;color:var(--black);outline:none;}
+.search-inner input::placeholder{color:var(--muted);}
+.search-inner svg{color:var(--muted);flex-shrink:0;}
+#pages{flex:1;overflow:hidden;position:relative;}
+.page{position:absolute;inset:0;overflow-y:auto;display:none;padding-bottom:70px;}
+.page.active{display:block;}
+#bot-nav{background:#fff;border-top:1px solid var(--border);display:flex;height:58px;flex-shrink:0;z-index:50;}
+.bot-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;background:none;border:none;font-family:'Barlow',sans-serif;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--muted);transition:color .15s;position:relative;}
+.bot-tab svg{transition:transform .15s;}
+.bot-tab.active{color:var(--black);}
+.bot-tab.active svg{transform:scale(1.1);}
+.bot-tab .tab-dot{position:absolute;top:8px;width:6px;height:6px;border-radius:50%;background:var(--red);}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 10px;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.03em;color:var(--black);}
+.section-see-all{font-size:12px;font-weight:700;color:var(--muted);background:none;border:none;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;}
+.h-scroll{display:flex;overflow-x:auto;gap:10px;padding:0 14px 14px;scroll-snap-type:x mandatory;-ms-overflow-style:none;scrollbar-width:none;}
+.h-scroll::-webkit-scrollbar{display:none;}
+.prod-card{flex-shrink:0;width:160px;scroll-snap-align:start;cursor:pointer;}
+.prod-card-img{width:160px;height:200px;background:var(--gray);border-radius:10px;overflow:hidden;position:relative;margin-bottom:8px;}
+.prod-card-img img{width:100%;height:100%;object-fit:cover;transition:transform .3s;}
+.prod-card:hover .prod-card-img img{transform:scale(1.04);}
+.prod-card-heart{position:absolute;top:8px;right:8px;background:#fff;border:none;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15);}
+.prod-badge{position:absolute;bottom:8px;left:8px;background:var(--y);color:var(--black);font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:4px;}
+.prod-badge.oos{background:var(--red);color:#fff;}
+.prod-name{font-size:13px;font-weight:700;color:var(--black);line-height:1.3;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.prod-price{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--black);letter-spacing:.02em;}
+.prod-price span{font-family:'Barlow',sans-serif;font-size:11px;font-weight:600;color:var(--muted);margin-left:1px;}
+.prod-old-price{font-size:11px;color:var(--muted);text-decoration:line-through;font-weight:600;margin-left:4px;}
+.cat-divider{margin:8px 14px;height:1px;background:var(--border);}
+/* Offers strip (story circles) */
+.people-scroll{display:flex;gap:10px;overflow-x:auto;padding:6px 14px 8px;-ms-overflow-style:none;scrollbar-width:none;}
+.people-scroll::-webkit-scrollbar{display:none;}
+.person-item{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;}
+.person-avatar{width:54px;height:54px;border-radius:50%;border:2.5px solid var(--y);overflow:hidden;background:var(--gray);}
+.person-avatar img{width:100%;height:100%;object-fit:cover;}
+.person-name{font-size:10px;font-weight:700;color:var(--black);max-width:56px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* Feed */
+.feed-post{border-bottom:1px solid var(--border);padding-bottom:4px;}
+.post-img-wrap{position:relative;}
+.post-img{width:100%;aspect-ratio:1/1;background:var(--gray);overflow:hidden;}
+.post-img img{width:100%;height:100%;object-fit:cover;}
+.heart-anim{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);font-size:70px;pointer-events:none;transition:transform .15s,opacity .3s;opacity:0;}
+.heart-anim.show{transform:translate(-50%,-50%) scale(1);opacity:1;}
+.post-actions{display:flex;align-items:center;gap:16px;padding:10px 14px;}
+.post-action-btn{display:flex;align-items:center;gap:5px;background:none;border:none;cursor:pointer;font-family:'Barlow',sans-serif;font-size:14px;font-weight:600;color:var(--black);}
+.post-action-btn svg{transition:transform .15s;}
+.post-action-btn:active svg{transform:scale(1.3);}
+/* Cart */
+#pg-cart{padding:14px;}
+.page-hd{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.03em;margin-bottom:16px;}
+.cart-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);align-items:center;}
+.cart-item-img{width:72px;height:72px;border-radius:8px;overflow:hidden;background:var(--gray);flex-shrink:0;}
+.cart-item-img img{width:100%;height:100%;object-fit:cover;}
+.cart-item-info{flex:1;}
+.ci-name{font-size:14px;font-weight:700;margin-bottom:3px;}
+.ci-detail{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:6px;}
+.ci-price{font-family:'Bebas Neue',sans-serif;font-size:20px;}
+.cart-qty{display:flex;align-items:center;gap:10px;}
+.qty-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;}
+.qty-val{font-weight:700;font-size:15px;min-width:20px;text-align:center;}
+.cart-del{background:none;border:none;cursor:pointer;font-size:18px;color:var(--muted);flex-shrink:0;}
+.cart-empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+.cart-empty-state .empty-icon{font-size:48px;margin-bottom:12px;}
+.cart-empty-state p{font-size:15px;font-weight:600;}
+.cart-summary{background:var(--gray);border-radius:12px;padding:16px;margin-top:16px;}
+.cart-row{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:8px;color:var(--muted);}
+.cart-row.total{font-size:16px;font-weight:800;color:var(--black);border-top:1px solid var(--border);padding-top:10px;margin-top:4px;margin-bottom:0;}
+.checkout-btn{width:100%;background:var(--black);color:#fff;font-family:'Barlow',sans-serif;font-weight:700;font-size:15px;letter-spacing:.1em;text-transform:uppercase;padding:16px;border:none;cursor:pointer;margin-top:14px;border-radius:8px;transition:background .2s;}
+.checkout-btn:hover{background:var(--y);color:var(--black);}
+/* Saved */
+#pg-saved{padding:14px;}
+.saved-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+.saved-card{background:var(--gray);border-radius:10px;overflow:hidden;cursor:pointer;position:relative;}
+.saved-card-img{aspect-ratio:1/1;overflow:hidden;}
+.saved-card-img img{width:100%;height:100%;object-fit:cover;}
+.saved-card-info{padding:8px 10px 10px;}
+.saved-card-name{font-size:13px;font-weight:700;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.saved-card-price{font-family:'Bebas Neue',sans-serif;font-size:18px;}
+.saved-rm{position:absolute;top:8px;right:8px;background:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.15);}
+/* Product bottom sheet */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;}
+.overlay.open{display:block;}
+.bottom-sheet{position:fixed;bottom:0;left:0;right:0;background:#fff;z-index:201;border-radius:18px 18px 0 0;max-height:92vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);}
+.bottom-sheet.open{transform:translateY(0);}
+.sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--border);margin:10px auto 6px;}
+.prod-panel-img{width:100%;aspect-ratio:1/1;background:var(--gray);overflow:hidden;}
+.prod-panel-img img{width:100%;height:100%;object-fit:cover;}
+.prod-panel-body{padding:16px 14px 32px;}
+.pp-name{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.02em;margin-bottom:4px;}
+.pp-desc{font-size:13px;color:var(--muted);font-weight:500;line-height:1.5;margin-bottom:12px;}
+.pp-price-row{display:flex;align-items:baseline;gap:8px;margin-bottom:16px;}
+.pp-price{font-family:'Bebas Neue',sans-serif;font-size:32px;}
+.pp-price span{font-family:'Barlow',sans-serif;font-size:14px;font-weight:600;color:var(--muted);}
+.pp-old-price{font-size:16px;color:var(--muted);text-decoration:line-through;font-weight:600;}
+.pp-label{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.sizes-wrap{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.sz-btn{min-width:42px;height:42px;border:1.5px solid var(--border);background:#fff;font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border-radius:6px;padding:0 10px;transition:all .15s;position:relative;}
+.sz-btn.active{border-color:var(--black);background:var(--black);color:#fff;}
+.sz-btn.oos{opacity:.35;cursor:not-allowed;}
+.sz-btn .sz-stock{font-size:9px;font-weight:600;color:var(--muted);position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;}
+.sz-btn.active .sz-stock{color:rgba(255,255,255,.7);}
+.pp-add-btn{width:100%;background:var(--black);color:#fff;font-family:'Barlow',sans-serif;font-weight:700;font-size:15px;letter-spacing:.1em;text-transform:uppercase;padding:16px;border:none;cursor:pointer;border-radius:8px;transition:background .2s;}
+.pp-add-btn:hover{background:var(--y);color:var(--black);}
+.pp-add-btn:disabled{background:#ccc;cursor:not-allowed;}
+.pp-oos-banner{background:rgba(229,62,62,.08);border:1px solid rgba(229,62,62,.2);border-radius:8px;padding:12px 14px;text-align:center;color:var(--red);font-weight:700;font-size:13px;margin-bottom:14px;}
+/* Account */
+#pg-account{padding:14px;}
+.profile-banner{background:var(--black);border-radius:12px;padding:24px 16px;text-align:center;margin-bottom:16px;}
+.profile-av-big{width:72px;height:72px;border-radius:50%;border:3px solid var(--y);margin:0 auto 10px;overflow:hidden;background:#333;display:flex;align-items:center;justify-content:center;font-size:30px;}
+.profile-name-big{font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:.04em;}
+.profile-handle{font-size:13px;color:#888;font-weight:500;margin-top:2px;}
+.menu-list{display:flex;flex-direction:column;}
+.menu-item{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--border);cursor:pointer;}
+.menu-item:last-child{border-bottom:none;}
+.menu-icon{font-size:20px;width:28px;text-align:center;}
+.menu-label{flex:1;font-size:15px;font-weight:600;color:var(--black);}
+.menu-arr{color:var(--muted);font-size:18px;}
+/* Toast */
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--black);color:#fff;font-size:13px;font-weight:600;padding:10px 20px;border-radius:20px;opacity:0;transition:all .3s;z-index:999;white-space:nowrap;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+/* Story viewer */
+#story-viewer{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;background:#000;overflow:hidden;}
+#story-frame{position:absolute;top:0;left:0;width:100vw;height:100vh;overflow:hidden;}
+#story-frame img{position:absolute;top:0;left:0;width:100vw;height:100vh;object-fit:cover;object-position:center;}
+#story-frame-gradient{position:absolute;top:0;left:0;width:100vw;height:100vh;background:linear-gradient(to bottom,rgba(0,0,0,.55) 0%,transparent 28%,transparent 50%,rgba(0,0,0,.88) 100%);pointer-events:none;z-index:2;}
+#story-frame-offer{position:absolute;bottom:0;left:0;right:0;z-index:3;}
+#story-ui{position:absolute;top:0;left:0;right:0;padding:16px 14px 0;z-index:10;pointer-events:none;}
+#story-bars{display:flex;gap:4px;margin-bottom:10px;}
+.sbar-track{flex:1;height:3px;background:rgba(255,255,255,.3);border-radius:2px;overflow:hidden;}
+.sbar-fill{height:100%;background:#fff;border-radius:2px;width:0%;}
+#story-ui-header{display:flex;align-items:center;justify-content:space-between;}
+#story-label{font-family:'Bebas Neue',sans-serif;font-size:17px;color:#fff;letter-spacing:.1em;text-shadow:0 2px 6px rgba(0,0,0,.8);}
+#story-close{pointer-events:all;background:none;border:none;color:#fff;font-size:28px;cursor:pointer;line-height:1;padding:4px 6px;text-shadow:0 2px 6px rgba(0,0,0,.8);}
+#story-tap-left,#story-tap-right{position:absolute;top:0;bottom:0;z-index:8;cursor:pointer;width:35%;}
+#story-tap-left{left:0;}
+#story-tap-right{right:0;}
+/* Comments */
+.comment-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:none;align-items:flex-end;}
+.comment-modal.open{display:flex;}
+.comment-sheet{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:16px 14px 30px;max-height:60vh;display:flex;flex-direction:column;gap:12px;}
+.comment-hd{display:flex;justify-content:space-between;align-items:center;}
+.comment-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.03em;}
+.comment-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);}
+.comment-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;}
+.comment-item{display:flex;gap:8px;}
+.comment-av{width:30px;height:30px;border-radius:50%;background:var(--gray);flex-shrink:0;overflow:hidden;}
+.comment-av img{width:100%;height:100%;object-fit:cover;}
+.comment-bubble{background:var(--gray);border-radius:10px;padding:8px 10px;flex:1;font-size:13px;line-height:1.4;}
+.comment-bubble strong{display:block;font-weight:700;margin-bottom:2px;}
+.comment-input-row{display:flex;gap:8px;align-items:center;border-top:1px solid var(--border);padding-top:10px;}
+.comment-input-row input{flex:1;border:1px solid var(--border);border-radius:20px;padding:9px 14px;font-family:'Barlow',sans-serif;font-size:14px;outline:none;}
+.comment-send{background:var(--black);color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+/* Category page */
+#pg-category .cat-back{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff;z-index:10;}
+/* Checkout form */
+.checkout-form{background:var(--gray);border-radius:12px;padding:16px;margin-top:14px;}
+.checkout-field{margin-bottom:12px;}
+.checkout-label{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;}
+.checkout-input{width:100%;background:#fff;border:1px solid var(--border);border-radius:8px;padding:11px 13px;font-family:'Barlow',sans-serif;font-size:14px;font-weight:600;color:var(--black);outline:none;transition:border-color .15s;}
+.checkout-input:focus{border-color:var(--black);}
+/* Edit sheets */
+.edit-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;}
+.edit-overlay.open{display:block;}
+.edit-sheet{position:fixed;bottom:0;left:0;right:0;background:#fff;border-radius:18px 18px 0 0;padding:20px 16px 36px;z-index:401;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);}
+.edit-sheet.open{transform:translateY(0);}
+/* Offers banner */
+.offer-banner{margin:0 14px 12px;border-radius:12px;overflow:hidden;position:relative;cursor:pointer;}
+.offer-banner img{width:100%;height:120px;object-fit:cover;display:block;}
+.offer-banner-body{position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.75),rgba(0,0,0,.2));padding:14px 16px;display:flex;flex-direction:column;justify-content:center;}
+.ob-tag{font-size:9px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--y);margin-bottom:4px;}
+.ob-title{font-family:'Bebas Neue',sans-serif;font-size:20px;color:#fff;letter-spacing:.02em;line-height:1.1;}
+.ob-price{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--y);margin-top:4px;}
+/* Sold out overlay on category grid */
+.cat-prod-wrap{cursor:pointer;position:relative;}
+.cat-oos-overlay{position:absolute;inset:0;background:rgba(255,255,255,.6);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--red);letter-spacing:.1em;text-transform:uppercase;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TOP NAV -->
+<div id="top-nav">
+  <div class="nav-logo" onclick="goPage('home')">
+    <svg width="34" height="34" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+      <circle cx="18" cy="18" r="17" fill="#F5C518"/>
+      <circle cx="18" cy="18" r="17" fill="none" stroke="#111" stroke-width="1.5"/>
+      <path d="M11 17 C11 12 14 9 18 9 C22 9 25 12 25 17 L25 25 C25 27 23 28.5 20.5 28.5 L15.5 28.5 C13 28.5 11 27 11 25 Z" fill="#111"/>
+      <rect x="14" y="7" width="8" height="2.5" rx="1" fill="#111"/>
+      <rect x="17" y="5" width="2" height="5" rx="1" fill="#111"/>
+      <rect x="13" y="17" width="10" height="2.5" rx="0.5" fill="#F5C518"/>
+      <path d="M13.5 20 L13.5 25 C13.5 26.2 15 27.5 18 27.5 C21 27.5 22.5 26.2 22.5 25 L22.5 20 Z" fill="#F5C518"/>
+    </svg>
+    IRON GYM <span>OG</span>
+  </div>
+  <div class="nav-icons">
+    <button onclick="toast('Notifications coming soon')" title="Notifications">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <div class="badge-dot" id="notif-dot" style="display:none"></div>
+    </button>
+    <button onclick="goPage('cart')" title="Cart">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span class="cart-num" id="cart-num">0</span>
+    </button>
+  </div>
+</div>
+
+<!-- SEARCH BAR -->
+<div id="search-bar">
+  <div class="search-inner">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="search-input" placeholder="Search products…" oninput="handleSearch(this.value)"/>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div id="pages">
+
+  <!-- HOME -->
+  <div class="page active" id="pg-home">
+    <div class="section-head">
+      <div class="section-title">Offers</div>
+      <button class="section-see-all" onclick="goPage('feed')">See all</button>
+    </div>
+    <div class="people-scroll" id="offers-strip"></div>
+
+    <!-- Active offer banners -->
+    <div id="home-offer-banners"></div>
+
+    <div class="section-head">
+      <div class="section-title">Gym Clothes</div>
+      <button class="section-see-all" onclick="openCategoryByKey('clothes')">See all</button>
+    </div>
+    <div class="h-scroll" id="row-clothes"></div>
+    <div class="cat-divider"></div>
+
+    <div class="section-head">
+      <div class="section-title">Protein &amp; Vitamins</div>
+      <button class="section-see-all" onclick="openCategoryByKey('protein')">See all</button>
+    </div>
+    <div class="h-scroll" id="row-protein"></div>
+    <div class="cat-divider"></div>
+
+    <div class="section-head">
+      <div class="section-title">Martial Arts</div>
+      <button class="section-see-all" onclick="openCategoryByKey('boxing')">See all</button>
+    </div>
+    <div class="h-scroll" id="row-boxing"></div>
+    <div class="cat-divider"></div>
+
+    <div class="section-head">
+      <div class="section-title">Equipment</div>
+      <button class="section-see-all" onclick="openCategoryByKey('gym')">See all</button>
+    </div>
+    <div class="h-scroll" id="row-gym"></div>
+    <div style="height:20px"></div>
+  </div>
+
+  <!-- FEED (Offers) -->
+  <div class="page" id="pg-feed">
+    <div id="offers-feed"></div>
+  </div>
+
+  <!-- SAVED -->
+  <div class="page" id="pg-explore">
+    <div style="padding:16px 14px 8px">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.03em">Saved Items</div>
+    </div>
+    <div class="saved-grid" id="explore-saved-grid" style="padding:0 14px"></div>
+  </div>
+
+  <!-- CATEGORY PAGE -->
+  <div class="page" id="pg-category">
+    <div class="cat-back">
+      <button onclick="goBack()" style="background:none;border:none;cursor:pointer;font-size:26px;color:var(--black);padding:0;line-height:1;width:32px;">‹</button>
+      <div id="cat-page-title" style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.03em;color:var(--black);"></div>
+    </div>
+    <div id="cat-product-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 10px 80px;"></div>
+  </div>
+
+  <!-- CART -->
+  <div class="page" id="pg-cart">
+    <div style="padding:14px;">
+      <div class="page-hd">My Cart</div>
+      <div id="cart-list"></div>
+      <div id="cart-summary-wrap"></div>
+    </div>
+  </div>
+
+  <!-- SAVED PAGE -->
+  <div class="page" id="pg-saved">
+    <div style="padding:14px;">
+      <div class="page-hd">Saved</div>
+      <div class="saved-grid" id="saved-grid"></div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div class="page" id="pg-account">
+    <div style="padding:32px 20px 24px;text-align:center;border-bottom:1px solid var(--border);">
+      <div style="position:relative;width:80px;margin:0 auto 14px">
+        <div id="profile-av" style="width:80px;height:80px;border-radius:50%;background:var(--gray);border:3px solid var(--y);display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden;">👤</div>
+        <button onclick="document.getElementById('photo-input').click()" style="position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:50%;background:var(--black);border:2px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;">✏️</button>
+        <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="changePhoto(this)"/>
+      </div>
+      <div id="profile-name-display" style="font-size:20px;font-weight:800;color:var(--black);margin-bottom:4px;">Ahmed Ben Salem</div>
+      <button onclick="openEditProfile()" style="margin-top:8px;background:var(--gray);border:none;font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;padding:8px 22px;border-radius:20px;cursor:pointer;color:var(--black);">Edit Name</button>
+    </div>
+    <!-- Delivery Address -->
+    <div style="padding:20px 16px;border-bottom:1px solid var(--border);">
+      <div style="font-size:13px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">Delivery Address</div>
+      <div style="background:var(--gray);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span style="font-size:18px">📍</span>
+            <div id="addr-display" style="font-size:15px;font-weight:700;color:var(--black);">Rue de la République, Kasserine</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:18px">📞</span>
+            <div id="phone-display" style="font-size:15px;font-weight:700;color:var(--black);">+216 58 630 321</div>
+          </div>
+        </div>
+        <button onclick="openEditAddress()" style="background:var(--black);color:#fff;border:none;font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;padding:8px 18px;border-radius:20px;cursor:pointer;flex-shrink:0;">Edit</button>
+      </div>
+    </div>
+    <div style="padding:8px 16px;">
+      <div class="menu-item" onclick="goPage('explore')">
+        <span class="menu-icon">🤍</span><span class="menu-label">Saved Items</span><span class="menu-arr">›</span>
+      </div>
+      <div class="menu-item" id="wa-support-btn">
+        <span class="menu-icon">💬</span><span class="menu-label">Contact Support (WhatsApp)</span><span class="menu-arr">›</span>
+      </div>
+      <div class="menu-item" onclick="toast('Signed out')" style="border-bottom:none;">
+        <span class="menu-icon">🚪</span><span class="menu-label" style="color:#e53e3e;">Sign Out</span><span class="menu-arr" style="color:#e53e3e;">›</span>
+      </div>
+    </div>
+    <div style="padding:14px 16px;text-align:center;border-top:1px solid var(--border);">
+      <div style="font-size:12px;color:var(--muted);font-weight:500;margin-bottom:3px;">Logged in as</div>
+      <div style="font-size:14px;font-weight:700;color:var(--black);">ahmed.bs@gmail.com</div>
+    </div>
+  </div>
+
+</div><!-- /pages -->
+
+<!-- BOTTOM NAV -->
+<div id="bot-nav">
+  <button class="bot-tab active" id="tab-home" onclick="goPage('home')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Shop
+  </button>
+  <button class="bot-tab" id="tab-feed" onclick="goPage('feed')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Offers
+  </button>
+  <button class="bot-tab" id="tab-explore" onclick="goPage('explore')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Saved
+  </button>
+  <button class="bot-tab" id="tab-cart" onclick="goPage('cart')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>Cart
+  </button>
+  <button class="bot-tab" id="tab-account" onclick="goPage('account')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Me
+  </button>
+</div>
+
+</div><!-- /app -->
+
+<!-- PRODUCT BOTTOM SHEET -->
+<div class="overlay" id="prod-overlay" onclick="closeProdSheet()"></div>
+<div class="bottom-sheet" id="prod-sheet">
+  <div class="sheet-handle"></div>
+  <div id="prod-sheet-content"></div>
+</div>
+
+<!-- STORY VIEWER -->
+<div id="story-viewer">
+  <div id="story-frame">
+    <img id="story-img" src="" alt=""/>
+    <div id="story-frame-gradient"></div>
+    <div id="story-frame-offer"></div>
+  </div>
+  <div id="story-ui">
+    <div id="story-bars"></div>
+    <div id="story-ui-header">
+      <div id="story-label"></div>
+      <button id="story-close" onclick="closeStory()">✕</button>
+    </div>
+  </div>
+  <div id="story-tap-left" onclick="storyPrev()"></div>
+  <div id="story-tap-right" onclick="storyNext()"></div>
+</div>
+
+<!-- COMMENT MODAL -->
+<div class="comment-modal" id="comment-modal" onclick="closeComments(event)">
+  <div class="comment-sheet" onclick="event.stopPropagation()">
+    <div class="comment-hd">
+      <div class="comment-title">Comments</div>
+      <button class="comment-close" onclick="closeComments()">✕</button>
+    </div>
+    <div class="comment-list" id="comment-list"></div>
+    <div class="comment-input-row">
+      <input type="text" id="comment-input" placeholder="Add a comment…"/>
+      <button class="comment-send" onclick="sendComment()">→</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PROFILE SHEET -->
+<div class="edit-overlay" id="edit-profile-overlay" onclick="closeEditProfile()"></div>
+<div class="edit-sheet" id="edit-profile-sheet">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;margin-bottom:16px;">Edit Name</div>
+  <label style="font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;">Name</label>
+  <input id="edit-name" type="text" value="Ahmed Ben Salem" style="width:100%;background:var(--gray);border:1px solid var(--border);padding:12px 14px;font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;outline:none;border-radius:6px;margin-bottom:20px;"/>
+  <button onclick="saveProfile()" style="width:100%;background:var(--black);color:#fff;font-family:'Barlow',sans-serif;font-weight:700;font-size:14px;letter-spacing:.15em;text-transform:uppercase;padding:14px;border:none;cursor:pointer;border-radius:6px;">Save</button>
+</div>
+
+<!-- EDIT ADDRESS SHEET -->
+<div class="edit-overlay" id="edit-addr-overlay" onclick="closeEditAddress()"></div>
+<div class="edit-sheet" id="edit-addr-sheet">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;margin-bottom:16px;">Delivery Address</div>
+  <label style="font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px;">Address</label>
+  <input id="edit-addr" type="text" value="Rue de la République, Kasserine" style="width:100%;background:var(--gray);border:1px solid var(--border);padding:12px 14px;font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;outline:none;border-radius:6px;margin-bottom:14px;"/>
+  <label style="font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px;">Phone</label>
+  <input id="edit-phone" type="tel" value="+216 58 630 321" style="width:100%;background:var(--gray);border:1px solid var(--border);padding:12px 14px;font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;outline:none;border-radius:6px;margin-bottom:20px;"/>
+  <button onclick="saveAddress()" style="width:100%;background:var(--black);color:#fff;font-family:'Barlow',sans-serif;font-weight:700;font-size:14px;letter-spacing:.15em;text-transform:uppercase;padding:14px;border:none;cursor:pointer;border-radius:6px;">Save</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast-el"></div>
+
+<script>
+// ════════════════════════════════════════════
+// SHARED DATA KEY — reads from admin localStorage
+// ════════════════════════════════════════════
+const STORE_KEY = 'IRONGYM_STORE_DATA';
+
+// ── DEFAULT FALLBACK DATA (same IDs as admin) ──
+const DEFAULT_PRODUCTS=[
+  {id:101,name:'Oversized Tee Black',cat:'clothes',price:89,oldPrice:null,desc:'Drop shoulder, premium cotton. Limited stock.',badge:'Bestseller',img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop',variants:[{name:'XS',stock:3},{name:'S',stock:5},{name:'M',stock:4},{name:'L',stock:4},{name:'XL',stock:2}],status:'active'},
+  {id:102,name:'Raglan Long Sleeve',cat:'clothes',price:75,oldPrice:null,desc:'Camo sleeves, performance fit.',badge:'New',img:'https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=400&h=500&fit=crop',variants:[{name:'S',stock:2},{name:'M',stock:4},{name:'L',stock:3}],status:'active'},
+  {id:103,name:'Performance Tee',cat:'clothes',price:45,oldPrice:null,desc:'Lightweight moisture-wicking fabric.',badge:null,img:'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400&h=500&fit=crop',variants:[{name:'S',stock:6},{name:'M',stock:8},{name:'L',stock:5},{name:'XL',stock:3}],status:'active'},
+  {id:104,name:'Muscle Tank',cat:'clothes',price:40,oldPrice:null,desc:'Ultra-comfortable tank.',badge:'Summer',img:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=500&fit=crop',variants:[{name:'S',stock:4},{name:'M',stock:5},{name:'L',stock:3}],status:'active'},
+  {id:105,name:'Iron Hoodie',cat:'clothes',price:90,oldPrice:null,desc:'Heavyweight fleece hoodie.',badge:null,img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop',variants:[{name:'S',stock:1},{name:'M',stock:2},{name:'L',stock:1}],status:'active'},
+  {id:106,name:'Training Shorts',cat:'clothes',price:35,oldPrice:null,desc:'4-way stretch, side pockets.',badge:'Hot',img:'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=400&h=500&fit=crop',variants:[{name:'S',stock:9},{name:'M',stock:10},{name:'L',stock:8},{name:'XL',stock:4}],status:'active'},
+  {id:201,name:'Whey Protein 1kg',cat:'protein',price:89,oldPrice:110,desc:'25g protein per serving. Available in 3 flavours.',badge:'Top Seller',img:'https://images.unsplash.com/photo-1579722820308-d74e571900a9?w=400&h=500&fit=crop',variants:[{name:'Chocolate',stock:5},{name:'Vanilla',stock:4},{name:'Strawberry',stock:3}],status:'active'},
+  {id:202,name:'Creatine Monohydrate',cat:'protein',price:55,oldPrice:null,desc:'Pure creatine monohydrate.',badge:null,img:'https://images.unsplash.com/photo-1548438294-1ad5d5f4f063?w=400&h=500&fit=crop',variants:[{name:'250g',stock:12},{name:'500g',stock:8}],status:'active'},
+  {id:203,name:'BCAA Complex',cat:'protein',price:48,oldPrice:null,desc:'Essential amino acids.',badge:null,img:'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=500&fit=crop',variants:[{name:'Watermelon',stock:2},{name:'Citrus',stock:1}],status:'active'},
+  {id:204,name:'Pre-Workout TNT',cat:'protein',price:65,oldPrice:null,desc:'High-energy pre-workout.',badge:'New',img:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=500&fit=crop',stock:8,variants:null,status:'active'},
+  {id:301,name:'Boxing Gloves Pro',cat:'boxing',price:79,oldPrice:null,desc:'Professional grade.',badge:'Pro',img:'https://images.unsplash.com/photo-1547919307-1ecb10702e6f?w=400&h=500&fit=crop',variants:[{name:'10oz',stock:3},{name:'12oz',stock:5},{name:'14oz',stock:2}],status:'active'},
+  {id:302,name:'Hand Wraps 4m',cat:'boxing',price:18,oldPrice:null,desc:'Essential hand protection.',badge:null,img:'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?w=400&h=500&fit=crop',variants:[{name:'Black',stock:15},{name:'Red',stock:14},{name:'Blue',stock:11}],status:'active'},
+  {id:303,name:'Speed Jump Rope',cat:'boxing',price:28,oldPrice:null,desc:'High-speed steel cable rope.',badge:'Hot',img:'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=500&fit=crop',stock:12,variants:null,status:'active'},
+  {id:401,name:'Resistance Bands Set',cat:'gym',price:25,oldPrice:null,desc:'5-band set for full body training.',badge:'Sale',img:'https://images.unsplash.com/photo-1598289431512-b97b0917affc?w=400&h=500&fit=crop',variants:[{name:'Light',stock:7},{name:'Medium',stock:6},{name:'Heavy',stock:6}],status:'active'},
+  {id:402,name:'Yoga Mat 6mm',cat:'gym',price:35,oldPrice:null,desc:'Non-slip TPE mat.',badge:null,img:'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=500&fit=crop',stock:11,variants:null,status:'active'},
+  {id:403,name:'Gym Grip Gloves',cat:'gym',price:29,oldPrice:null,desc:'Full finger padded grip gloves.',badge:null,img:'https://images.unsplash.com/photo-1516481265257-97e5f4bc50d5?w=400&h=500&fit=crop',variants:[{name:'S',stock:5},{name:'M',stock:6},{name:'L',stock:4}],status:'active'},
+  {id:404,name:'Shaker Bottle 700ml',cat:'gym',price:18,oldPrice:null,desc:'Leak-proof BPA-free shaker.',badge:null,img:'https://images.unsplash.com/photo-1579722820308-d74e571900a9?w=400&h=500&fit=crop',stock:28,variants:null,status:'active'},
+];
+const DEFAULT_OFFERS=[
+  {id:1,title:'Flash Sale',desc:'30% off all gym clothing this weekend only',tag:'FLASH SALE',badgeText:'30% OFF',discount:30,price:0,oldPrice:0,scope:'clothes',start:'2025-05-24',end:'2025-05-26',img:'https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=400&h=200&fit=crop',active:true},
+  {id:2,title:'Protein Drop',desc:'New flavours just arrived — Chocolate, Vanilla & Strawberry',tag:'NEW ARRIVAL',badgeText:'NEW',discount:0,price:89,oldPrice:0,scope:'protein',start:'2025-05-20',end:'2025-06-01',img:'https://images.unsplash.com/photo-1579722820308-d74e571900a9?w=400&h=200&fit=crop',active:true},
+  {id:3,title:'Boxing Bundle',desc:'Get gloves + wraps + rope at special combo price',tag:'BUNDLE DEAL',badgeText:'15% OFF',discount:15,price:99,oldPrice:137,scope:'boxing',start:'2025-05-15',end:'2025-05-30',img:'https://images.unsplash.com/photo-1547919307-1ecb10702e6f?w=400&h=200&fit=crop',active:false},
+];
+const DEFAULT_SETTINGS={storeName:'IRON GYM OG',wa:'+21658630321',deliveryFee:8,freeDeliveryAbove:150,city:'Kasserine, Tunisia'};
+
+// ── LIVE DATA (loaded from localStorage) ──
+let PRODUCTS=[], OFFERS=[], SETTINGS={};
+
+function loadStoreData(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    if(raw){
+      const d=JSON.parse(raw);
+      PRODUCTS=d.products||DEFAULT_PRODUCTS;
+      OFFERS=d.offers||DEFAULT_OFFERS;
+      SETTINGS=d.settings||DEFAULT_SETTINGS;
+    } else {
+      PRODUCTS=DEFAULT_PRODUCTS;
+      OFFERS=DEFAULT_OFFERS;
+      SETTINGS=DEFAULT_SETTINGS;
+    }
+  } catch(e){
+    PRODUCTS=DEFAULT_PRODUCTS;
+    OFFERS=DEFAULT_OFFERS;
+    SETTINGS=DEFAULT_SETTINGS;
+  }
+}
+
+// helpers
+const CAT_NAMES={clothes:'Gym Clothes',protein:'Protein & Vitamins',boxing:'Martial Arts',gym:'Equipment'};
+function totalStock(p){return p.variants&&p.variants.length?p.variants.reduce((a,v)=>a+v.stock,0):(p.stock||0);}
+function isSoldOut(p){return p.status==='soldout'||totalStock(p)===0;}
+function isHidden(p){return p.status==='hidden';}
+function visibleProducts(){return PRODUCTS.filter(p=>!isHidden(p));}
+function productsBycat(cat){return visibleProducts().filter(p=>p.cat===cat);}
+function getActiveOffers(){return OFFERS.filter(o=>{if(!o.active)return false;if(o.end){const dl=Math.ceil((new Date(o.end)-new Date())/(1000*60*60*24));return dl>=0;}return true;});}
+
+// ── STATE ──
+let cart=[];
+let saved=new Set();
+let liked=new Set();
+let currentPage='home';
+let currentProd=null;
+let currentPostId=null;
+let offerComments={};// per offer comments
+let prevPage='home';
+
+// ── NAVIGATION ──
+function goPage(p){
+  currentPage=p;
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.bot-tab').forEach(el=>el.classList.remove('active'));
+  const pg=document.getElementById('pg-'+p);
+  const tab=document.getElementById('tab-'+p);
+  if(pg) pg.classList.add('active');
+  if(tab) tab.classList.add('active');
+  document.getElementById('search-bar').style.display=['home','explore'].includes(p)?'block':'none';
+  document.getElementById('bot-nav').style.display=p==='category'?'none':'flex';
+}
+function goBack(){goPage(prevPage);}
+function openCategoryByKey(cat){
+  prevPage=currentPage;
+  document.getElementById('cat-page-title').textContent=CAT_NAMES[cat]||cat;
+  const prods=productsBycat(cat);
+  document.getElementById('cat-product-grid').innerHTML=prods.length
+    ?prods.map(p=>{
+      const oos=isSoldOut(p);
+      return `<div class="cat-prod-wrap" onclick="${oos?'':'openProd('+p.id+')'}">
+        <div style="aspect-ratio:1/1;background:var(--gray);border-radius:8px;overflow:hidden;position:relative;margin-bottom:6px">
+          <img src="${p.img}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover" onerror="this.src='https://placehold.co/200?text=?'"/>
+          ${p.badge?`<div style="position:absolute;top:5px;left:5px;background:var(--y);color:var(--black);font-size:8px;font-weight:800;padding:2px 6px;border-radius:3px">${p.badge}</div>`:''}
+          ${oos?`<div class="cat-oos-overlay">Sold Out</div>`:''}
+        </div>
+        <div style="font-size:11px;font-weight:700;color:var(--black);line-height:1.3;margin-bottom:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${p.name}</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--black)">${p.price} TND${p.oldPrice?`<span style="font-family:'Barlow',sans-serif;font-size:11px;color:var(--muted);text-decoration:line-through;margin-left:4px;">${p.oldPrice}</span>`:''}</div>
+      </div>`;
+    }).join('')
+    :`<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);font-weight:600;">No products here yet</div>`;
+  goPage('category');
+}
+
+// ── RENDER HOME ROWS ──
+function renderProdRow(containerId, products){
+  const el=document.getElementById(containerId);
+  if(!el) return;
+  const visible=products.filter(p=>!isHidden(p));
+  if(!visible.length){el.innerHTML=`<div style="padding:10px 0;color:var(--muted);font-size:13px;font-weight:600;">No products yet</div>`;return;}
+  el.innerHTML=visible.map(p=>{
+    const oos=isSoldOut(p);
+    return `<div class="prod-card" onclick="${oos?'toast(\'Sold out\')':'openProd('+p.id+')'}">
+      <div class="prod-card-img" style="${oos?'opacity:.65':''}">
+        <img src="${p.img}" alt="${p.name}" onerror="this.src='https://placehold.co/160x200?text=?'"/>
+        ${p.badge?`<span class="prod-badge ${oos?'oos':''}">${oos?'Sold Out':p.badge}</span>`:(oos?`<span class="prod-badge oos">Sold Out</span>`:'')}
+        <button class="prod-card-heart" onclick="event.stopPropagation();toggleSave(${p.id},this)">${saved.has(p.id)?'❤️':'🤍'}</button>
+      </div>
+      <div class="prod-name">${p.name}</div>
+      <div style="display:flex;align-items:baseline;gap:4px;">
+        <div class="prod-price">${p.price}<span> TND</span></div>
+        ${p.oldPrice?`<span class="prod-old-price">${p.oldPrice}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── OFFER STRIP (story circles) ──
+function renderOfferStrip(){
+  const el=document.getElementById('offers-strip');
+  if(!el) return;
+  const active=getActiveOffers();
+  if(!active.length){el.innerHTML='';return;}
+  el.innerHTML=active.map((o,i)=>`
+    <div class="person-item" onclick="openStory(${i})">
+      <div class="person-avatar">
+        <img src="${o.img||'https://placehold.co/54?text=🎁'}" alt="${o.title}" onerror="this.src='https://placehold.co/54?text=🎁'"/>
+      </div>
+      <span class="person-name">${o.title}</span>
+    </div>`).join('');
+}
+
+// ── OFFER BANNERS on home ──
+function renderHomeBanners(){
+  const el=document.getElementById('home-offer-banners');
+  if(!el) return;
+  const active=getActiveOffers().slice(0,2);
+  if(!active.length){el.innerHTML='';return;}
+  el.innerHTML=active.map(o=>`
+    <div class="offer-banner" onclick="goPage('feed')">
+      ${o.img?`<img src="${o.img}" alt="${o.title}" onerror="this.src='https://placehold.co/400x120?text=Offer'"/>`:
+        `<div style="width:100%;height:120px;background:linear-gradient(135deg,#1a1a1a,#333);display:flex;align-items:center;justify-content:center;font-size:40px;">🎁</div>`}
+      <div class="offer-banner-body">
+        <div class="ob-tag">${o.tag||'OFFER'}</div>
+        <div class="ob-title">${o.title}</div>
+        ${o.price?`<div class="ob-price">${o.price} TND${o.oldPrice?` <span style="font-size:12px;text-decoration:line-through;opacity:.6">${o.oldPrice}</span>`:''}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// ── RENDER FEED (offers as social posts) ──
+function renderFeed(){
+  const el=document.getElementById('offers-feed');
+  if(!el) return;
+  const all=OFFERS;// show all offers including expired/inactive for feed history
+  if(!all.length){el.innerHTML=`<div style="text-align:center;padding:60px 20px;color:var(--muted);font-weight:600;">No offers yet</div>`;return;}
+  const defaultComments={};
+  el.innerHTML=all.map(offer=>{
+    if(!offerComments[offer.id]) offerComments[offer.id]=[];
+    const comments=offerComments[offer.id];
+    const likeCount=offer.likes||(Math.floor(Math.random()*300)+50);
+    offer.likes=likeCount;
+    return `<div class="feed-post">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;">
+        <div style="background:var(--y);color:var(--black);font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;letter-spacing:.05em">${offer.tag||'OFFER'}</div>
+        <div style="font-size:12px;color:var(--muted);font-weight:600">${offer.start||'—'}</div>
+      </div>
+      <div class="post-img-wrap">
+        <div class="post-img" style="position:relative">
+          ${offer.img?`<img src="${offer.img}" alt="${offer.title}" onerror="this.src='https://placehold.co/600x600?text=?'" loading="lazy"/>`
+            :`<div style="width:100%;aspect-ratio:1/1;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:60px;">🎁</div>`}
+          ${offer.badgeText?`<div style="position:absolute;top:10px;left:10px;background:var(--black);color:var(--y);font-size:12px;font-weight:800;padding:5px 12px;border-radius:4px;letter-spacing:.05em">${offer.badgeText}</div>`:''}
+        </div>
+        <div class="heart-anim" id="heart-${offer.id}">❤️</div>
+      </div>
+      <div class="post-actions">
+        <button class="post-action-btn" onclick="doLike(${offer.id})" id="like-btn-${offer.id}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          <span id="like-count-${offer.id}">${offer.likes}</span>
+        </button>
+        <button class="post-action-btn" onclick="openComments(${offer.id})">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          ${comments.length}
+        </button>
+        <button class="post-action-btn" onclick="toast('Shared 👍')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
+      </div>
+      <div style="padding:2px 14px 12px">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.02em">${offer.title}</div>
+        <div style="display:flex;align-items:center;gap:10px;margin:4px 0 6px">
+          ${offer.price?`<span style="font-family:'Bebas Neue',sans-serif;font-size:22px">${offer.price} TND</span>`:''}
+          ${offer.oldPrice?`<span style="font-size:14px;color:var(--muted);text-decoration:line-through;font-weight:600">${offer.oldPrice} TND</span>`:''}
+        </div>
+        <div style="font-size:13px;color:var(--muted);font-weight:500;line-height:1.5;margin-bottom:10px">${offer.desc}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <button onclick="openCategoryByKey('${offer.scope==='all'?'clothes':offer.scope}')" style="display:inline-flex;align-items:center;gap:5px;background:var(--black);color:#fff;font-family:'Barlow',sans-serif;font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:7px 14px;border:none;cursor:pointer;border-radius:20px">
+            Shop Now →
+          </button>
+          <span style="font-size:11px;color:var(--muted);font-weight:600">COD · All Tunisia</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── LIKE / COMMENTS ──
+function doLike(id){
+  const wasLiked=liked.has(id);
+  if(wasLiked) liked.delete(id); else liked.add(id);
+  const offer=OFFERS.find(o=>o.id===id);
+  const heart=document.getElementById('heart-'+id);
+  const count=document.getElementById('like-count-'+id);
+  const btn=document.getElementById('like-btn-'+id);
+  if(!wasLiked&&heart){heart.classList.add('show');setTimeout(()=>heart.classList.remove('show'),800);}
+  if(count) count.textContent=liked.has(id)?offer.likes+1:offer.likes;
+  if(btn){const svg=btn.querySelector('svg');if(svg){svg.setAttribute('fill',liked.has(id)?'#e53e3e':'none');svg.setAttribute('stroke',liked.has(id)?'#e53e3e':'currentColor');}}
+}
+function openComments(id){
+  currentPostId=id;
+  if(!offerComments[id]) offerComments[id]=[];
+  const el=document.getElementById('comment-list');
+  el.innerHTML=offerComments[id].map(c=>`
+    <div class="comment-item">
+      <div class="comment-av"><img src="${c.av||'https://i.pravatar.cc/30?img=11'}" onerror="this.style.display='none'"/></div>
+      <div class="comment-bubble"><strong>${c.name}</strong>${c.text}</div>
+    </div>`).join('');
+  document.getElementById('comment-modal').classList.add('open');
+}
+function closeComments(e){if(!e||e.target===document.getElementById('comment-modal'))document.getElementById('comment-modal').classList.remove('open');}
+function sendComment(){
+  const input=document.getElementById('comment-input');
+  const val=input.value.trim();if(!val)return;
+  if(!offerComments[currentPostId]) offerComments[currentPostId]=[];
+  offerComments[currentPostId].push({name:'You',av:'https://i.pravatar.cc/30?img=11',text:val});
+  const el=document.getElementById('comment-list');
+  const div=document.createElement('div');
+  div.className='comment-item';
+  div.innerHTML=`<div class="comment-av"><img src="https://i.pravatar.cc/30?img=11"/></div><div class="comment-bubble"><strong>You</strong>${val}</div>`;
+  el.appendChild(div);el.scrollTop=el.scrollHeight;input.value='';
+}
+
+// ── STORY VIEWER ──
+let storyIndex=0,storyTimer=null,_tx=0,_ty=0,_drag=false;
+function openStory(idx){
+  storyIndex=idx;
+  document.getElementById('story-viewer').style.display='block';
+  _showStory(idx,0);
+}
+function closeStory(){clearTimeout(storyTimer);document.getElementById('story-viewer').style.display='none';}
+function storyPrev(){if(storyIndex>0)_showStory(storyIndex-1,-1);else closeStory();}
+function storyNext(){const active=getActiveOffers();if(storyIndex<active.length-1)_showStory(storyIndex+1,1);else closeStory();}
+function _showStory(idx,dir){
+  clearTimeout(storyTimer);storyIndex=idx;
+  const active=getActiveOffers();
+  if(!active.length){closeStory();return;}
+  const o=active[idx];
+  const img=document.getElementById('story-img');
+  img.src=o.img||'https://placehold.co/430x932/111/F5C518?text='+encodeURIComponent(o.title);
+  img.onerror=function(){this.src='https://placehold.co/430x932/111111/F5C518?text='+encodeURIComponent(o.title);};
+  if(dir!==0){img.style.transition='none';img.style.transform=`translateX(${dir*100}vw)`;requestAnimationFrame(()=>requestAnimationFrame(()=>{img.style.transition='transform .3s cubic-bezier(.32,.72,0,1)';img.style.transform='translateX(0)';}));}
+  else{img.style.transition='none';img.style.transform='translateX(0)';}
+  document.getElementById('story-label').textContent=o.title;
+  const offerEl=document.getElementById('story-frame-offer');
+  offerEl.innerHTML=`<div style="background:rgba(8,8,8,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:22px 22px 0 0;padding:20px 16px 36px">
+    <div style="font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--y);margin-bottom:6px">${o.tag||'OFFER'}</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:#fff;letter-spacing:.02em;line-height:1.1;margin-bottom:8px">${o.title}</div>
+    ${o.price?`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:#fff">${o.price} TND</span>
+      ${o.oldPrice?`<span style="font-size:14px;color:rgba(255,255,255,.4);text-decoration:line-through;font-weight:600">${o.oldPrice} TND</span>`:''}
+      ${o.badgeText?`<span style="background:var(--y);color:var(--black);font-size:10px;font-weight:800;padding:3px 10px;border-radius:12px;letter-spacing:.05em">${o.badgeText}</span>`:''}
+    </div>`:''}
+    <div style="font-size:13px;color:rgba(255,255,255,.6);line-height:1.55;margin-bottom:16px">${o.desc}</div>
+    <button onclick="event.stopPropagation();closeStory();openCategoryByKey('${o.scope==='all'?'clothes':o.scope}')"
+      style="width:100%;background:var(--y);color:var(--black);font-family:'Barlow',sans-serif;font-weight:800;font-size:15px;letter-spacing:.12em;text-transform:uppercase;padding:16px;border:none;cursor:pointer;border-radius:12px">
+      SHOP NOW →
+    </button>
+  </div>`;
+  const barsEl=document.getElementById('story-bars');
+  barsEl.innerHTML=active.map((_,i)=>`<div class="sbar-track"><div class="sbar-fill" id="sbar-${i}" style="width:${i<idx?'100':'0'}%"></div></div>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const fill=document.getElementById('sbar-'+idx);if(fill){fill.style.transition='width 5s linear';fill.style.width='100%';}}));
+  storyTimer=setTimeout(()=>storyNext(),5000);
+}
+(function(){
+  function onTouchStart(e){_tx=e.touches[0].clientX;_ty=e.touches[0].clientY;_drag=false;}
+  function onTouchMove(e){const dx=e.touches[0].clientX-_tx,dy=e.touches[0].clientY-_ty;if(!_drag&&Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>8){_drag=true;}if(_drag){e.preventDefault();const img=document.getElementById('story-img');img.style.transition='none';img.style.transform=`translateX(${dx}px)`;}}
+  function onTouchEnd(e){const dx=e.changedTouches[0].clientX-_tx,img=document.getElementById('story-img');if(_drag){if(dx<-60)storyNext();else if(dx>60)storyPrev();else{img.style.transition='transform .25s cubic-bezier(.32,.72,0,1)';img.style.transform='translateX(0)';}} _drag=false;}
+  document.addEventListener('DOMContentLoaded',()=>{
+    const v=document.getElementById('story-viewer');
+    v.addEventListener('touchstart',onTouchStart,{passive:true});
+    v.addEventListener('touchmove',onTouchMove,{passive:false});
+    v.addEventListener('touchend',onTouchEnd,{passive:true});
+  });
+})();
+
+// ── PRODUCT PANEL ──
+function openProd(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  if(!p){toast('Product not found');return;}
+  currentProd=p;
+  const oos=isSoldOut(p);
+  const hasVariants=p.variants&&p.variants.length;
+  const variantLabel=p.cat==='clothes'?'Select Size':p.cat==='protein'?'Select Flavour / Size':p.cat==='boxing'?'Select Size':'Select Option';
+
+  let variantsHTML='';
+  if(hasVariants&&!oos){
+    const available=p.variants.filter(v=>v.stock>0);
+    variantsHTML=`
+      <div class="pp-label">${variantLabel}</div>
+      <div class="sizes-wrap">
+        ${p.variants.map(v=>{
+          const outOfStock=v.stock===0;
+          return `<button class="sz-btn ${outOfStock?'oos':''}" onclick="${outOfStock?'toast(\'Out of stock\')':'selectSize(\''+v.name+'\',this)'}" style="padding-bottom:${v.stock<=5?'18px':''}">
+            ${v.name}
+            ${v.stock<=5&&v.stock>0?`<span class="sz-stock">${v.stock} left</span>`:''}
+          </button>`;
+        }).join('')}
+      </div>`;
+  }
+
+  const addBtnText=hasVariants?`Add to Cart`:`Add to Cart`;
+  const addBtnDisabled=oos?'disabled':'';
+
+  document.getElementById('prod-sheet-content').innerHTML=`
+    <div class="prod-panel-img">
+      <img src="${p.img}" alt="${p.name}" onerror="this.src='https://placehold.co/400x400?text=?'"/>
+    </div>
+    <div class="prod-panel-body">
+      <div class="pp-name">${p.name}</div>
+      ${p.desc?`<div class="pp-desc">${p.desc}</div>`:''}
+      <div class="pp-price-row">
+        <div class="pp-price">${p.price}<span> TND</span></div>
+        ${p.oldPrice?`<span class="pp-old-price">${p.oldPrice} TND</span>`:''}
+      </div>
+      ${oos?`<div class="pp-oos-banner">⚠️ This product is currently sold out</div>`:''}
+      ${variantsHTML}
+      <button class="pp-add-btn" id="pp-add-btn" onclick="addToCart()" ${addBtnDisabled}>${oos?'Out of Stock':addBtnText}</button>
+    </div>`;
+  document.getElementById('prod-overlay').classList.add('open');
+  document.getElementById('prod-sheet').classList.add('open');
+}
+function closeProdSheet(){
+  document.getElementById('prod-overlay').classList.remove('open');
+  document.getElementById('prod-sheet').classList.remove('open');
+}
+
+let selectedSize=null;
+function selectSize(s,el){
+  document.querySelectorAll('.sz-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  selectedSize=s;
+}
+
+// ── CART ──
+function addToCart(){
+  if(!currentProd) return;
+  const p=currentProd;
+  const hasVariants=p.variants&&p.variants.length;
+  if(hasVariants&&!selectedSize){toast('Pick a size/option first 👆');return;}
+  const size=selectedSize||'-';
+  const existing=cart.find(c=>c.id===p.id&&c.size===size);
+  if(existing){existing.qty++;}
+  else{cart.push({...p,size,qty:1});}
+  selectedSize=null;
+  updateCartBadge();
+  closeProdSheet();
+  toast('Added to cart ✅');
+  renderCart();
+}
+function updateCartBadge(){
+  const n=cart.reduce((a,b)=>a+b.qty,0);
+  document.getElementById('cart-num').textContent=n;
+}
+function renderCart(){
+  const listEl=document.getElementById('cart-list');
+  const sumEl=document.getElementById('cart-summary-wrap');
+  if(!listEl)return;
+  if(!cart.length){
+    listEl.innerHTML=`<div class="cart-empty-state"><div class="empty-icon">🛒</div><p>Your cart is empty</p></div>`;
+    sumEl.innerHTML='';return;
+  }
+  const delivery=SETTINGS.deliveryFee||8;
+  const subtotal=cart.reduce((a,b)=>a+b.price*b.qty,0);
+  const freeDelivery=SETTINGS.freeDeliveryAbove&&subtotal>=SETTINGS.freeDeliveryAbove;
+  const deliveryFee=freeDelivery?0:delivery;
+
+  listEl.innerHTML=cart.map((item,i)=>`
+    <div class="cart-item">
+      <div class="cart-item-img"><img src="${item.img}" alt="${item.name}" onerror="this.src='https://placehold.co/72?text=?'"/></div>
+      <div class="cart-item-info">
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-detail">${item.size&&item.size!=='-'?item.size:'No size'}</div>
+        <div class="ci-price">${item.price} TND</div>
+        <div class="cart-qty">
+          <button class="qty-btn" onclick="changeQty(${i},-1)">−</button>
+          <span class="qty-val">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${i},1)">+</button>
+        </div>
+      </div>
+      <button class="cart-del" onclick="removeFromCart(${i})">🗑</button>
+    </div>`).join('');
+
+  sumEl.innerHTML=`
+    <div class="cart-summary">
+      <div class="cart-row"><span>Subtotal</span><span>${subtotal} TND</span></div>
+      <div class="cart-row"><span>Delivery</span><span>${freeDelivery?'<span style="color:green;font-weight:700">FREE 🎉</span>':deliveryFee+' TND'}</span></div>
+      <div class="cart-row total"><span>Total</span><span>${subtotal+deliveryFee} TND</span></div>
+    </div>
+    ${SETTINGS.freeDeliveryAbove&&!freeDelivery?`<div style="text-align:center;font-size:12px;color:var(--muted);font-weight:600;margin-top:8px;">Add ${SETTINGS.freeDeliveryAbove-subtotal} TND more for free delivery!</div>`:''}
+    <!-- Checkout form -->
+    <div class="checkout-form">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;margin-bottom:12px;letter-spacing:.03em;">Your Details (COD)</div>
+      <div class="checkout-field">
+        <label class="checkout-label">Full Name</label>
+        <input class="checkout-input" id="co-name" type="text" placeholder="e.g. Ahmed Ben Salem" value="${document.getElementById('profile-name-display')?.textContent||''}"/>
+      </div>
+      <div class="checkout-field">
+        <label class="checkout-label">Phone / WhatsApp</label>
+        <input class="checkout-input" id="co-phone" type="tel" placeholder="+216 …" value="${document.getElementById('phone-display')?.textContent||''}"/>
+      </div>
+      <div class="checkout-field">
+        <label class="checkout-label">City / Address</label>
+        <input class="checkout-input" id="co-city" type="text" placeholder="Tunis, Sfax, Kasserine…" value="${document.getElementById('addr-display')?.textContent||''}"/>
+      </div>
+    </div>
+    <button class="checkout-btn" onclick="placeOrder()">Place Order (COD) →</button>`;
+}
+function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);updateCartBadge();renderCart();}
+function removeFromCart(i){cart.splice(i,1);updateCartBadge();renderCart();}
+
+function placeOrder(){
+  const name=document.getElementById('co-name')?.value.trim();
+  const phone=document.getElementById('co-phone')?.value.trim();
+  const city=document.getElementById('co-city')?.value.trim();
+  if(!name||!phone||!city){toast('Please fill your name, phone and city');return;}
+  if(!cart.length){toast('Your cart is empty');return;}
+  // Build WhatsApp message
+  const wa=SETTINGS.wa||'+21658630321';
+  const delivery=SETTINGS.deliveryFee||8;
+  const subtotal=cart.reduce((a,b)=>a+b.price*b.qty,0);
+  const freeDelivery=SETTINGS.freeDeliveryAbove&&subtotal>=SETTINGS.freeDeliveryAbove;
+  const total=subtotal+(freeDelivery?0:delivery);
+  const itemsText=cart.map(i=>`• ${i.name}${i.size&&i.size!=='-'?' ('+i.size+')':''} ×${i.qty} = ${i.price*i.qty} TND`).join('\n');
+  const msg=`طلب جديد من ${SETTINGS.storeName||'IRON GYM OG'} 🛒\n\n👤 ${name}\n📞 ${phone}\n📍 ${city}\n\nالمنتجات:\n${itemsText}\n\nالتوصيل: ${freeDelivery?'مجاني 🎉':delivery+' TND'}\n💰 المجموع: *${total} TND*\n\n(دفع عند الاستلام)`;
+  window.open(`https://wa.me/${wa.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`,'_blank');
+  cart=[];updateCartBadge();renderCart();
+  toast('Order sent! We\'ll confirm soon 🎉');
+}
+
+// ── SAVED ──
+function toggleSave(id,btn){
+  if(saved.has(id)) saved.delete(id); else saved.add(id);
+  if(btn) btn.textContent=saved.has(id)?'❤️':'🤍';
+  renderSaved();renderExploreSaved();
+}
+function renderSaved(){
+  const el=document.getElementById('saved-grid');if(!el)return;
+  const items=visibleProducts().filter(p=>saved.has(p.id));
+  document.getElementById('acc-saved-count')&&(document.getElementById('acc-saved-count').textContent=saved.size);
+  if(!items.length){el.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);font-weight:600">No saved items yet</div>`;return;}
+  el.innerHTML=items.map(p=>`
+    <div class="saved-card" onclick="openProd(${p.id})">
+      <div class="saved-card-img"><img src="${p.img}" alt="${p.name}" onerror="this.src='https://placehold.co/200?text=?'"/></div>
+      <div class="saved-card-info">
+        <div class="saved-card-name">${p.name}</div>
+        <div class="saved-card-price">${p.price} TND</div>
+      </div>
+      <button class="saved-rm" onclick="event.stopPropagation();toggleSave(${p.id},null)">✕</button>
+    </div>`).join('');
+}
+function renderExploreSaved(){
+  const el=document.getElementById('explore-saved-grid');if(!el)return;
+  const items=visibleProducts().filter(p=>saved.has(p.id));
+  if(!items.length){el.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);font-size:15px;font-weight:600"><div style="font-size:40px;margin-bottom:10px">🤍</div>No saved items yet.<br/>Tap 🤍 on any product to save it.</div>`;return;}
+  el.innerHTML=items.map(p=>`
+    <div class="saved-card" onclick="openProd(${p.id})">
+      <div class="saved-card-img"><img src="${p.img}" alt="${p.name}" onerror="this.src='https://placehold.co/200?text=?'"/></div>
+      <div class="saved-card-info">
+        <div class="saved-card-name">${p.name}</div>
+        <div class="saved-card-price">${p.price} TND</div>
+      </div>
+      <button class="saved-rm" onclick="event.stopPropagation();saved.delete(${p.id});renderExploreSaved();renderSaved()">✕</button>
+    </div>`).join('');
+}
+
+// ── SEARCH ──
+function handleSearch(val){
+  if(!val){
+    renderProdRow('row-clothes',productsBycat('clothes'));
+    renderProdRow('row-protein',productsBycat('protein'));
+    renderProdRow('row-boxing',productsBycat('boxing'));
+    renderProdRow('row-gym',productsBycat('gym'));
+  } else {
+    const q=val.toLowerCase();
+    const filter=cat=>productsBycat(cat).filter(p=>p.name.toLowerCase().includes(q));
+    renderProdRow('row-clothes',filter('clothes'));
+    renderProdRow('row-protein',filter('protein'));
+    renderProdRow('row-boxing',filter('boxing'));
+    renderProdRow('row-gym',filter('gym'));
+  }
+}
+
+// ── ACCOUNT ──
+function openEditProfile(){document.getElementById('edit-profile-overlay').classList.add('open');document.getElementById('edit-profile-sheet').classList.add('open');}
+function closeEditProfile(){document.getElementById('edit-profile-overlay').classList.remove('open');document.getElementById('edit-profile-sheet').classList.remove('open');}
+function saveProfile(){
+  const name=document.getElementById('edit-name').value.trim();
+  if(!name){toast('Name cannot be empty');return;}
+  document.getElementById('profile-name-display').textContent=name;
+  closeEditProfile();toast('Profile updated ✅');
+}
+function openEditAddress(){document.getElementById('edit-addr-overlay').classList.add('open');document.getElementById('edit-addr-sheet').classList.add('open');}
+function closeEditAddress(){document.getElementById('edit-addr-overlay').classList.remove('open');document.getElementById('edit-addr-sheet').classList.remove('open');}
+function saveAddress(){
+  const addr=document.getElementById('edit-addr').value.trim();
+  const phone=document.getElementById('edit-phone').value.trim();
+  if(!addr){toast('Address cannot be empty');return;}
+  document.getElementById('addr-display').textContent=addr;
+  document.getElementById('phone-display').textContent=phone;
+  closeEditAddress();toast('Address updated ✅');
+}
+function changePhoto(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){const av=document.getElementById('profile-av');av.innerHTML=`<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover"/>`;};
+  reader.readAsDataURL(file);
+}
+
+// ── TOAST ──
+let toastTimer;
+function toast(msg){
+  const el=document.getElementById('toast-el');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded',()=>{
+  loadStoreData();
+  // Set WhatsApp support link
+  const waBtn=document.getElementById('wa-support-btn');
+  if(waBtn) waBtn.onclick=()=>window.open(`https://wa.me/${(SETTINGS.wa||'+21658630321').replace(/\D/g,'')}?text=${encodeURIComponent('مرحبا، أريد الاستفسار عن منتجاتكم 👋')}`, '_blank');
+  // render everything
+  renderProdRow('row-clothes',productsBycat('clothes'));
+  renderProdRow('row-protein',productsBycat('protein'));
+  renderProdRow('row-boxing',productsBycat('boxing'));
+  renderProdRow('row-gym',productsBycat('gym'));
+  renderOfferStrip();
+  renderHomeBanners();
+  renderFeed();
+  renderCart();
+  renderSaved();
+  renderExploreSaved();
+  goPage('home');
+  // Listen for admin updates in same browser session
+  window.addEventListener('storage',e=>{
+    if(e.key===STORE_KEY){
+      loadStoreData();
+      renderProdRow('row-clothes',productsBycat('clothes'));
+      renderProdRow('row-protein',productsBycat('protein'));
+      renderProdRow('row-boxing',productsBycat('boxing'));
+      renderProdRow('row-gym',productsBycat('gym'));
+      renderOfferStrip();
+      renderHomeBanners();
+      renderFeed();
+    }
+  });
+});
+</script>
+</body>
+</html>

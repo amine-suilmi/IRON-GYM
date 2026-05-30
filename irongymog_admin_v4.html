@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>IRON GYM OG — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --y:#f5c518;--y-dim:#c4a00e;
+  --black:#0d0d0d;--dark:#161616;
+  --panel:#1e1e1e;--panel2:#242424;
+  --border:#2e2e2e;--border2:#3a3a3a;
+  --muted:#555;--muted2:#888;
+  --text:#e8e8e8;--text2:#b0b0b0;
+  --red:#e53e3e;--green:#22c55e;
+  --blue:#3b82f6;--orange:#f97316;
+  --sidebar:220px;--topbar:54px;--botbar:62px;
+}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Barlow',sans-serif;background:var(--black);color:var(--text);font-size:14px;}
+#shell{display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:var(--sidebar);background:var(--dark);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;scrollbar-width:none;transition:transform .28s cubic-bezier(.32,.72,0,1);z-index:200;}
+#sidebar::-webkit-scrollbar{display:none;}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sb-logo-icon{width:34px;height:34px;background:var(--y);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:var(--black);font-family:'Bebas Neue',sans-serif;flex-shrink:0;}
+.sb-logo-text{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.05em;line-height:1.1;}
+.sb-logo-text span{color:var(--y);}
+.sb-logo-sub{font-size:9px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted2);}
+.sb-section{padding:8px 0;}
+.sb-label{font-size:9px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);padding:10px 16px 5px;}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted2);border-left:3px solid transparent;transition:all .15s;}
+.sb-item:hover{background:var(--panel);color:var(--text);}
+.sb-item.active{background:rgba(245,197,24,.08);color:var(--y);border-left-color:var(--y);}
+.sb-item svg{width:16px;height:16px;flex-shrink:0;}
+.sb-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 5px;}
+.sb-footer{margin-top:auto;padding:14px 16px;border-top:1px solid var(--border);}
+.sb-admin-row{display:flex;align-items:center;gap:10px;}
+.sb-av{width:30px;height:30px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--black);flex-shrink:0;}
+.sb-admin-name{font-size:13px;font-weight:700;color:var(--text);}
+.sb-admin-role{font-size:10px;color:var(--muted2);font-weight:600;letter-spacing:.1em;}
+#drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:190;}
+#drawer-overlay.open{display:block;}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+#topbar{background:var(--dark);border-bottom:1px solid var(--border);padding:0 16px;height:var(--topbar);display:flex;align-items:center;gap:10px;flex-shrink:0;}
+#menu-btn{background:none;border:none;cursor:pointer;color:var(--text);display:none;padding:4px;flex-shrink:0;}
+#topbar-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.04em;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-btn{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:0 14px;height:34px;cursor:pointer;font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:6px;transition:all .15s;white-space:nowrap;flex-shrink:0;}
+.topbar-btn:hover{border-color:var(--border2);color:var(--text);}
+.topbar-btn.primary{background:var(--y);border-color:var(--y);color:var(--black);}
+.topbar-btn.primary:hover{background:var(--y-dim);}
+#pages{flex:1;overflow:hidden;position:relative;}
+.page{position:absolute;inset:0;overflow-y:auto;display:none;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.page.active{display:block;}
+.page::-webkit-scrollbar{width:4px;}
+.page::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.p-page{padding:16px;}
+#bot-nav{display:none;background:var(--dark);border-top:1px solid var(--border);height:var(--botbar);flex-shrink:0;z-index:100;}
+.bot-nav-inner{display:flex;height:100%;}
+.bn-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:none;border:none;font-family:'Barlow',sans-serif;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);transition:color .15s;position:relative;}
+.bn-tab svg{width:20px;height:20px;}
+.bn-tab.active{color:var(--y);}
+.bn-dot{position:absolute;top:8px;right:calc(50% - 16px);width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid var(--dark);}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.stat-label{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);margin-bottom:6px;}
+.stat-value{font-family:'Bebas Neue',sans-serif;font-size:32px;line-height:1;color:var(--text);}
+.stat-sub{font-size:11px;font-weight:600;color:var(--muted2);margin-top:4px;}
+.stat-up{color:var(--green);}
+.stat-down{color:var(--red);}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap;}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.04em;color:var(--text);}
+.tbl-wrap{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.tbl-scroll::-webkit-scrollbar{height:3px;}
+.tbl-scroll::-webkit-scrollbar-thumb{background:var(--border2);}
+table{width:100%;border-collapse:collapse;min-width:560px;}
+thead{background:var(--panel2);}
+th{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted2);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:500;color:var(--text2);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.td-bold{font-weight:700;color:var(--text);}
+.td-mono{font-family:'JetBrains Mono',monospace;font-size:12px;}
+.prod-thumb{width:36px;height:36px;border-radius:6px;object-fit:cover;background:var(--panel2);}
+.prod-img-cell{display:flex;align-items:center;gap:10px;}
+.m-card-list{display:none;}
+.m-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;}
+.m-card:last-child{margin-bottom:0;}
+.m-card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;}
+.m-card-title{font-size:14px;font-weight:700;color:var(--text);}
+.m-card-sub{font-size:11px;color:var(--muted2);margin-top:2px;}
+.m-card-body{display:flex;flex-wrap:wrap;gap:10px;}
+.m-field{flex:1;min-width:90px;}
+.m-field-label{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.m-field-val{font-size:13px;font-weight:600;color:var(--text2);}
+.m-card-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.06em;white-space:nowrap;}
+.pill::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.8;}
+.pill-green{background:rgba(34,197,94,.12);color:var(--green);}
+.pill-red{background:rgba(229,62,62,.12);color:var(--red);}
+.pill-orange{background:rgba(249,115,22,.12);color:var(--orange);}
+.pill-blue{background:rgba(59,130,246,.12);color:var(--blue);}
+.pill-yellow{background:rgba(245,197,24,.12);color:var(--y);}
+.act-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:5px 10px;cursor:pointer;font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;color:var(--muted2);transition:all .15s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.act-btn:hover{border-color:var(--border2);color:var(--text);}
+.act-btn.danger:hover{border-color:var(--red);color:var(--red);}
+.act-btn.success:hover{border-color:var(--green);color:var(--green);}
+.tab-row{display:flex;gap:2px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:3px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%;}
+.tab-row::-webkit-scrollbar{display:none;}
+.tab-item{padding:7px 14px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted2);transition:all .15s;white-space:nowrap;flex-shrink:0;}
+.tab-item.active{background:var(--y);color:var(--black);}
+.metric-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;}
+.metric-row:last-child{border-bottom:none;}
+.metric-name{font-size:13px;font-weight:600;color:var(--text);}
+.metric-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--y);flex-shrink:0;}
+.field-label{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted2);display:block;margin-bottom:6px;}
+.field-input{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:'Barlow',sans-serif;font-size:14px;font-weight:600;color:var(--text);outline:none;transition:border-color .15s;-webkit-appearance:none;}
+.field-input:focus{border-color:var(--y);}
+.field-select{cursor:pointer;}
+.field-group{margin-bottom:14px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.field-hint{font-size:11px;color:var(--muted2);margin-top:5px;}
+.btn-primary{background:var(--y);color:var(--black);font-family:'Barlow',sans-serif;font-size:14px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:12px 22px;border:none;border-radius:8px;cursor:pointer;transition:background .15s;}
+.btn-primary:hover{background:var(--y-dim);}
+.btn-ghost{background:none;color:var(--muted2);font-family:'Barlow',sans-serif;font-size:14px;font-weight:700;padding:12px 18px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2);}
+.btn-danger{background:rgba(229,62,62,.1);color:var(--red);font-family:'Barlow',sans-serif;font-size:14px;font-weight:700;padding:12px 18px;border:1px solid rgba(229,62,62,.3);border-radius:8px;cursor:pointer;transition:all .15s;}
+.btn-danger:hover{background:rgba(229,62,62,.2);}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:18px 18px 0 0;padding:20px 18px 32px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:var(--border2);margin:0 auto 16px;}
+.modal-hd{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.04em;margin-bottom:18px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);}
+.modal::-webkit-scrollbar{width:4px;}
+.modal::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.offers-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.offer-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .2s;}
+.offer-card:hover{border-color:var(--border2);}
+.offer-card.inactive{opacity:.55;}
+.offer-img{width:100%;height:140px;object-fit:cover;background:var(--panel2);display:block;}
+.offer-img-ph{width:100%;height:140px;background:linear-gradient(135deg,var(--panel2),var(--border));display:flex;align-items:center;justify-content:center;font-size:40px;}
+.offer-body{padding:14px;}
+.offer-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px;}
+.offer-name{font-size:15px;font-weight:800;color:var(--text);line-height:1.2;}
+.offer-desc{font-size:12px;color:var(--muted2);margin-bottom:10px;line-height:1.5;}
+.offer-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.offer-tag{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;color:var(--muted2);}
+.offer-tag.discount{background:rgba(245,197,24,.1);border-color:rgba(245,197,24,.3);color:var(--y);}
+.offer-tag.expiry.soon{background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.3);color:var(--orange);}
+.offer-actions{display:flex;gap:6px;flex-wrap:wrap;}
+.variant-mode-toggle{display:flex;gap:6px;margin-bottom:14px;}
+.vmt-btn{flex:1;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:none;font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;color:var(--muted2);cursor:pointer;transition:all .15s;text-align:center;}
+.vmt-btn.active{background:rgba(245,197,24,.12);border-color:var(--y);color:var(--y);}
+#variant-section{border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--panel2);}
+.variant-section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.variant-section-label{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted2);}
+.preset-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.preset-btn{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-family:'Barlow',sans-serif;font-size:11px;font-weight:700;color:var(--muted2);cursor:pointer;transition:all .15s;}
+.preset-btn:hover{border-color:var(--y);color:var(--y);}
+#variant-rows{display:flex;flex-direction:column;gap:8px;}
+.variant-row{display:flex;align-items:center;gap:8px;animation:vSlide .18s ease;}
+@keyframes vSlide{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+.v-name{flex:1;min-width:0;}
+.v-stock{width:80px;flex-shrink:0;}
+.v-del{background:none;border:none;cursor:pointer;color:var(--muted);padding:6px;border-radius:6px;transition:color .15s;flex-shrink:0;display:flex;align-items:center;}
+.v-del:hover{color:var(--red);}
+.v-input{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text);outline:none;transition:border-color .15s;}
+.v-input:focus{border-color:var(--y);}
+.v-input::placeholder{color:var(--muted);}
+.add-variant-btn{width:100%;padding:9px;border:1px dashed var(--border2);border-radius:8px;background:none;font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;color:var(--muted2);cursor:pointer;transition:all .15s;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:6px;}
+.add-variant-btn:hover{border-color:var(--y);color:var(--y);}
+.variant-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+.vchip{display:inline-flex;align-items:center;gap:3px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:2px 7px;font-size:10px;font-weight:700;}
+.vchip-name{color:var(--muted2);}
+.vchip-stock{color:var(--text);}
+.vchip.low .vchip-stock{color:var(--orange);}
+.vchip.critical .vchip-stock,.vchip.oos .vchip-stock{color:var(--red);}
+.ivd-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);}
+.ivd-row:last-child{border-bottom:none;}
+.ivd-name{flex:1;font-size:13px;font-weight:600;color:var(--text);}
+.ivd-stepper{display:flex;align-items:center;gap:5px;}
+.ivd-step-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--panel2);cursor:pointer;font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.ivd-step-btn:hover{border-color:var(--y);color:var(--y);}
+.ivd-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;min-width:32px;text-align:center;}
+.img-preview{width:100%;height:120px;border-radius:8px;object-fit:cover;background:var(--panel2);border:1px solid var(--border);margin-top:8px;display:none;}
+.img-preview.loaded{display:block;}
+.img-preview-ph{width:100%;height:80px;background:var(--panel2);border:1px dashed var(--border2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);font-weight:600;margin-top:8px;}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--black);font-weight:700;font-size:13px;padding:10px 20px;border-radius:10px;z-index:900;transition:all .3s;pointer-events:none;white-space:nowrap;opacity:0;}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+#fab{display:none;position:fixed;bottom:calc(var(--botbar) + 14px);right:16px;z-index:300;width:50px;height:50px;border-radius:50%;background:var(--y);border:none;cursor:pointer;box-shadow:0 4px 20px rgba(245,197,24,.4);font-size:26px;line-height:1;align-items:center;justify-content:center;transition:transform .15s,box-shadow .15s;}
+#fab:active{transform:scale(.92);box-shadow:0 2px 10px rgba(245,197,24,.3);}
+.wa-tpl-btn{display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:9px;cursor:pointer;font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;color:var(--green);text-align:left;transition:all .15s;margin-bottom:6px;text-decoration:none;}
+.wa-tpl-btn:hover{background:rgba(34,197,94,.13);border-color:rgba(34,197,94,.35);}
+.wa-tpl-btn:last-child{margin-bottom:0;}
+.wa-tpl-label{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;}
+.toggle-wrap{display:flex;align-items:center;gap:8px;}
+.toggle{position:relative;width:36px;height:20px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-slider{position:absolute;inset:0;background:var(--border2);border-radius:20px;cursor:pointer;transition:background .2s;}
+.toggle-slider::before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s;}
+.toggle input:checked+.toggle-slider{background:var(--green);}
+.toggle input:checked+.toggle-slider::before{transform:translateX(16px);}
+.toggle-label{font-size:12px;font-weight:700;color:var(--muted2);}
+.order-items-builder{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px;}
+.oib-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border);}
+.oib-row:last-child{border-bottom:none;}
+.oib-name{flex:1;font-size:13px;font-weight:600;color:var(--text);}
+.oib-size{font-size:11px;color:var(--muted2);font-weight:600;background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:2px 6px;white-space:nowrap;}
+.oib-qty{width:52px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;color:var(--text);outline:none;text-align:center;}
+.oib-price{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted2);width:64px;text-align:right;flex-shrink:0;}
+.oib-del{background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;display:flex;align-items:center;transition:color .15s;}
+.oib-del:hover{color:var(--red);}
+.oib-total-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--panel2);font-weight:800;font-size:14px;}
+.prod-search-wrap{position:relative;}
+.prod-dropdown{position:absolute;top:100%;left:0;right:0;background:var(--panel2);border:1px solid var(--border2);border-radius:8px;z-index:50;max-height:220px;overflow-y:auto;display:none;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.prod-dropdown.open{display:block;}
+.prod-dd-item{padding:10px 12px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.prod-dd-item:last-child{border-bottom:none;}
+.prod-dd-item:hover{background:var(--panel);}
+.prod-dd-price{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--y);}
+/* Size picker inside new order */
+.size-picker-wrap{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-top:8px;}
+.size-picker-label{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;}
+.size-picker-btns{display:flex;flex-wrap:wrap;gap:6px;}
+.sp-btn{padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:none;font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;color:var(--muted2);cursor:pointer;transition:all .15s;}
+.sp-btn.active{border-color:var(--y);color:var(--y);background:rgba(245,197,24,.08);}
+.sp-btn:hover{border-color:var(--border2);color:var(--text);}
+.empty-state{text-align:center;padding:48px 20px;color:var(--muted2);}
+.empty-icon{font-size:44px;margin-bottom:10px;}
+/* sync indicator */
+#sync-indicator{font-size:10px;font-weight:700;color:var(--green);letter-spacing:.08em;opacity:0;transition:opacity .5s;}
+#sync-indicator.show{opacity:1;}
+@media(min-width:768px){
+  #menu-btn{display:none!important;}
+  #bot-nav{display:none!important;}
+  #toast{bottom:24px;}
+  .modal-overlay{align-items:center;}
+  .modal{border-radius:16px;padding:26px;}
+  .modal-handle{display:none;}
+}
+@media(max-width:767px){
+  #sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);border-right:1px solid var(--border2);}
+  #sidebar.open{transform:translateX(0);}
+  #menu-btn{display:flex!important;}
+  #bot-nav{display:block!important;}
+  #topbar-cta{display:none;}
+  #fab{display:flex!important;}
+  .page{padding-bottom:calc(var(--botbar) + 8px)!important;}
+  #toast{bottom:calc(var(--botbar) + 12px);}
+  .stat-grid{grid-template-columns:1fr 1fr;gap:8px;}
+  .stat-value{font-size:26px;}
+  .stat-card{padding:12px;}
+  .tbl-wrap table{display:none;}
+  .m-card-list{display:block;}
+  .offers-grid{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .offer-img,.offer-img-ph{height:180px;}
+}
+@media(max-width:400px){
+  .stat-value{font-size:22px;}
+  #topbar-title{font-size:17px;}
+}
+</style>
+</head>
+<body>
+
+<div id="drawer-overlay" onclick="closeDrawer()"></div>
+
+<div id="shell">
+<nav id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">IG</div>
+    <div>
+      <div class="sb-logo-text">IRON GYM <span>OG</span></div>
+      <div class="sb-logo-sub">Admin</div>
+    </div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Main</div>
+    <div class="sb-item active" onclick="goPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="sb-item" onclick="goPage('orders')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span>Orders</span>
+      <span class="sb-badge" id="sb-orders-badge">4</span>
+    </div>
+    <div class="sb-item" onclick="goPage('products')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+      <span>Products</span>
+    </div>
+    <div class="sb-item" onclick="goPage('offers')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      <span>Offers</span>
+    </div>
+    <div class="sb-item" onclick="goPage('customers')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      <span>Customers</span>
+    </div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Config</div>
+    <div class="sb-item" onclick="goPage('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span>Settings</span>
+    </div>
+  </div>
+  <div class="sb-footer">
+    <div class="sb-admin-row">
+      <div class="sb-av">A</div>
+      <div>
+        <div class="sb-admin-name">Admin</div>
+        <div class="sb-admin-role">Owner</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div id="main">
+  <div id="topbar">
+    <button id="menu-btn" onclick="openDrawer()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div id="topbar-title">Dashboard</div>
+    <span id="sync-indicator">✓ SYNCED</span>
+    <button class="topbar-btn primary" id="topbar-cta" onclick="topbarCTA()">+ Add Product</button>
+  </div>
+
+  <div id="pages">
+
+    <!-- DASHBOARD -->
+    <div class="page active p-page" id="pg-dashboard">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value" id="ds-orders">—</div><div class="stat-sub"><span class="stat-up" id="ds-pending">—</span></div></div>
+        <div class="stat-card"><div class="stat-label">Revenue (TND)</div><div class="stat-value" id="ds-revenue">—</div><div class="stat-sub"><span style="color:var(--muted2)">Delivered orders</span></div></div>
+        <div class="stat-card"><div class="stat-label">Products</div><div class="stat-value" id="ds-products">—</div><div class="stat-sub" id="ds-lowstock">—</div></div>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="sec-hd">
+          <div class="sec-title">Pending Orders</div>
+          <div style="display:flex;gap:8px;">
+            <button class="act-btn success" onclick="openNewOrder()">+ New Order</button>
+            <button class="act-btn" onclick="goPage('orders')">View All</button>
+          </div>
+        </div>
+        <div id="dash-pending-orders"></div>
+      </div>
+      <div class="card">
+        <div class="sec-hd">
+          <div class="sec-title">Low Stock Alert</div>
+          <button class="act-btn" onclick="goPage('products')">Edit Products</button>
+        </div>
+        <div id="dash-lowstock"></div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="page p-page" id="pg-orders">
+      <div class="sec-hd">
+        <div class="tab-row" id="order-tabs">
+          <div class="tab-item active" onclick="filterOrders('all',this)">All</div>
+          <div class="tab-item" onclick="filterOrders('pending',this)">Pending</div>
+          <div class="tab-item" onclick="filterOrders('confirmed',this)">Confirmed</div>
+          <div class="tab-item" onclick="filterOrders('shipped',this)">Shipped</div>
+          <div class="tab-item" onclick="filterOrders('delivered',this)">Delivered</div>
+          <div class="tab-item" onclick="filterOrders('cancelled',this)">Cancelled</div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-scroll">
+          <table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="orders-tbody"></tbody></table>
+        </div>
+        <div class="m-card-list" id="orders-mcards"></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="page p-page" id="pg-products">
+      <div class="sec-hd">
+        <div class="tab-row">
+          <div class="tab-item active" onclick="filterProducts('all',this)">All</div>
+          <div class="tab-item" onclick="filterProducts('clothes',this)">Clothes</div>
+          <div class="tab-item" onclick="filterProducts('protein',this)">Protein</div>
+          <div class="tab-item" onclick="filterProducts('boxing',this)">Boxing</div>
+          <div class="tab-item" onclick="filterProducts('gym',this)">Equipment</div>
+        </div>
+        <button class="act-btn" onclick="openAddProduct()" style="flex-shrink:0;">+ Add</button>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-scroll">
+          <table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Badge</th><th>Actions</th></tr></thead>
+          <tbody id="products-tbody"></tbody></table>
+        </div>
+        <div class="m-card-list" id="products-mcards"></div>
+      </div>
+    </div>
+
+    <!-- OFFERS -->
+    <div class="page p-page" id="pg-offers">
+      <div class="sec-hd">
+        <div class="sec-title">Offers &amp; Promos</div>
+        <button class="topbar-btn primary" onclick="openAddOffer()">+ New Offer</button>
+      </div>
+      <div id="offers-empty" class="empty-state" style="display:none;">
+        <div class="empty-icon">🎁</div>
+        <div style="font-weight:700;color:var(--text);margin-bottom:6px;">No offers yet</div>
+        <div style="font-size:12px;">Create your first promo to show it in the store</div>
+      </div>
+      <div class="offers-grid" id="offers-grid"></div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="page p-page" id="pg-customers">
+      <div class="tbl-wrap">
+        <div class="tbl-scroll">
+          <table><thead><tr><th>Customer</th><th>City</th><th>Orders</th><th>Total Spent</th><th>Joined</th><th>Contact</th></tr></thead>
+          <tbody id="customers-tbody"></tbody></table>
+        </div>
+        <div class="m-card-list" id="customers-mcards"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page p-page" id="pg-settings">
+      <div class="card" style="max-width:520px;">
+        <div class="sec-title" style="margin-bottom:18px;">Store Settings</div>
+        <div class="field-group"><label class="field-label">Store Name</label><input class="field-input" id="cfg-name" type="text" value="IRON GYM OG"/></div>
+        <div class="field-group"><label class="field-label">WhatsApp Number</label><input class="field-input" id="cfg-wa" type="tel" value="+21658630321"/><div class="field-hint">Orders sent to this number</div></div>
+        <div class="form-row">
+          <div class="field-group"><label class="field-label">Delivery Fee (TND)</label><input class="field-input" id="cfg-delivery" type="number" value="8"/></div>
+          <div class="field-group"><label class="field-label">Free Delivery Above (TND)</label><input class="field-input" id="cfg-free-delivery" type="number" value="150"/></div>
+        </div>
+        <div class="field-group"><label class="field-label">Store City / Region</label><input class="field-input" id="cfg-city" type="text" value="Kasserine, Tunisia"/></div>
+        <button class="btn-primary" style="width:100%;" onclick="saveSettings()">Save Settings &amp; Sync</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV (mobile) -->
+  <div id="bot-nav">
+    <div class="bot-nav-inner">
+      <button class="bn-tab active" id="bn-dashboard" onclick="goPage('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Home
+      </button>
+      <button class="bn-tab" id="bn-orders" onclick="goPage('orders')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>Orders
+        <div class="bn-dot"></div>
+      </button>
+      <button class="bn-tab" id="bn-products" onclick="goPage('products')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>Products
+      </button>
+      <button class="bn-tab" id="bn-offers" onclick="goPage('offers')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Offers
+      </button>
+      <button class="bn-tab" id="bn-more" onclick="openDrawer()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>More
+      </button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="modal-product">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hd" id="modal-product-title">Add Product</div>
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Name</label><input class="field-input" id="p-name" type="text" placeholder="e.g. Iron Hoodie"/></div>
+      <div class="field-group"><label class="field-label">Price (TND)</label><input class="field-input" id="p-price" type="number" placeholder="0" min="0"/></div>
+    </div>
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Old Price (TND) — optional</label><input class="field-input" id="p-old-price" type="number" placeholder="0" min="0"/><div class="field-hint">For strikethrough in store</div></div>
+      <div class="field-group"><label class="field-label">Category</label>
+        <select class="field-input field-select" id="p-cat" onchange="onCatChange()">
+          <option value="clothes">Gym Clothes</option>
+          <option value="protein">Protein &amp; Vitamins</option>
+          <option value="boxing">Martial Arts</option>
+          <option value="gym">Equipment</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Badge</label>
+        <select class="field-input field-select" id="p-badge">
+          <option value="">None</option>
+          <option>New</option><option>Bestseller</option><option>Hot</option>
+          <option>Sale</option><option>Pro</option><option>Summer</option><option>Top Seller</option>
+        </select>
+      </div>
+      <div class="field-group"><label class="field-label">Status</label>
+        <select class="field-input field-select" id="p-status">
+          <option value="active">Active — Visible in store</option>
+          <option value="soldout">Sold Out</option>
+          <option value="hidden">Hidden</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Description (shown in store)</label>
+      <textarea class="field-input" id="p-desc" rows="2" placeholder="Short product description for customers…" style="resize:vertical;min-height:60px;"></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Product Image URL</label>
+      <input class="field-input" id="p-img" type="text" placeholder="https://…" oninput="previewImg()"/>
+      <img class="img-preview" id="p-img-preview" src="" alt="preview"/>
+      <div class="img-preview-ph" id="p-img-ph">Paste an image URL above to preview</div>
+    </div>
+    <div class="field-group">
+      <label class="field-label" style="margin-bottom:8px;">Stock Type</label>
+      <div class="variant-mode-toggle">
+        <button class="vmt-btn active" id="vmt-simple" onclick="setVariantMode('simple')">Single Stock (no size)</button>
+        <button class="vmt-btn" id="vmt-variant" onclick="setVariantMode('variant')">Sizes / Variants</button>
+      </div>
+    </div>
+    <div id="simple-stock-section" class="field-group">
+      <label class="field-label">Quantity in Stock</label>
+      <input class="field-input" id="p-stock" type="number" value="10" min="0"/>
+    </div>
+    <div id="variant-stock-section" style="display:none;">
+      <div id="variant-section">
+        <div class="variant-section-hd">
+          <span class="variant-section-label">Variants / Sizes</span>
+          <span id="variant-total-badge" style="font-size:11px;font-weight:700;color:var(--muted2);background:var(--panel);border:1px solid var(--border);padding:2px 8px;border-radius:6px;">0 total</span>
+        </div>
+        <div id="preset-row" class="preset-row"></div>
+        <div id="variant-rows"></div>
+        <button class="add-variant-btn" onclick="addVariantRow()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Variant
+        </button>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:var(--muted2);font-weight:600;text-align:center;" id="variant-total-label">Total: 0 units</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-product')">Cancel</button>
+      <button class="btn-primary" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER DETAIL MODAL -->
+<div class="modal-overlay" id="modal-order">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hd">Order Detail</div>
+    <div id="order-detail-content"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-order')">Close</button>
+      <button class="btn-primary" id="order-next-btn" onclick="advanceOrder()">Mark Confirmed</button>
+    </div>
+  </div>
+</div>
+
+<!-- OFFER MODAL -->
+<div class="modal-overlay" id="modal-offer">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hd" id="modal-offer-title">New Offer</div>
+    <div class="field-group">
+      <label class="field-label">Offer Title</label>
+      <input class="field-input" id="o-title" type="text" placeholder="e.g. Flash Sale, Ramadan Deal…"/>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Description (shown to customers)</label>
+      <input class="field-input" id="o-desc" type="text" placeholder="Short line customers will see…"/>
+    </div>
+    <div class="form-row">
+      <div class="field-group">
+        <label class="field-label">Tag / Label</label>
+        <input class="field-input" id="o-tag" type="text" placeholder="e.g. FLASH SALE, NEW ARRIVAL"/>
+        <div class="field-hint">Shown as badge on feed post</div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Discount Badge Text</label>
+        <input class="field-input" id="o-badge-text" type="text" placeholder="e.g. 30% OFF, NEW, HOT"/>
+        <div class="field-hint">Corner badge on product image</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field-group">
+        <label class="field-label">Discount %</label>
+        <input class="field-input" id="o-discount" type="number" placeholder="0" min="0" max="100"/>
+        <div class="field-hint">Leave 0 if no %</div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Applies To</label>
+        <select class="field-input field-select" id="o-scope">
+          <option value="all">All Products</option>
+          <option value="clothes">Gym Clothes</option>
+          <option value="protein">Protein</option>
+          <option value="boxing">Martial Arts</option>
+          <option value="gym">Equipment</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field-group">
+        <label class="field-label">Price (TND)</label>
+        <input class="field-input" id="o-price" type="number" placeholder="0" min="0"/>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Old Price (TND)</label>
+        <input class="field-input" id="o-old-price" type="number" placeholder="0 = none"/>
+        <div class="field-hint">Shows strikethrough in store</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field-group">
+        <label class="field-label">Start Date</label>
+        <input class="field-input" id="o-start" type="date"/>
+      </div>
+      <div class="field-group">
+        <label class="field-label">End Date</label>
+        <input class="field-input" id="o-end" type="date"/>
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Cover Image URL</label>
+      <input class="field-input" id="o-img" type="text" placeholder="https://… (optional)" oninput="previewOfferImg()"/>
+      <img class="img-preview" id="o-img-preview" src="" alt=""/>
+      <div class="img-preview-ph" id="o-img-ph">Optional — leave blank for auto colour</div>
+    </div>
+    <div class="modal-actions" id="offer-modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-offer')">Cancel</button>
+      <button class="btn-primary" onclick="saveOffer()">Publish Offer</button>
+    </div>
+  </div>
+</div>
+
+<!-- VARIANT RESTOCK MODAL -->
+<div class="modal-overlay" id="modal-vrestock">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+      <div class="modal-hd" id="vr-title" style="margin-bottom:0;"></div>
+      <span id="vr-total" style="font-size:12px;font-weight:700;color:var(--muted2);background:var(--panel2);border:1px solid var(--border);padding:3px 10px;border-radius:7px;"></span>
+    </div>
+    <p style="font-size:12px;color:var(--muted2);margin-bottom:14px;">Adjust stock per variant. Changes sync to store immediately.</p>
+    <div style="background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:4px 12px;" id="vr-rows"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-vrestock')">Cancel</button>
+      <button class="btn-primary" onclick="saveVRestock()">Save &amp; Sync</button>
+    </div>
+  </div>
+</div>
+
+<!-- FAB (mobile) -->
+<button id="fab" onclick="fabAction()" title="Quick Action">＋</button>
+
+<!-- NEW ORDER MODAL -->
+<div class="modal-overlay" id="modal-new-order">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hd">New Order</div>
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Customer Name</label><input class="field-input" id="no-name" type="text" placeholder="e.g. Ahmed Ben Salem"/></div>
+      <div class="field-group"><label class="field-label">Phone (WhatsApp)</label><input class="field-input" id="no-phone" type="tel" placeholder="+216 …"/></div>
+    </div>
+    <div class="field-group"><label class="field-label">City / Governorate</label><input class="field-input" id="no-city" type="text" placeholder="e.g. Tunis, Sfax…"/></div>
+    <div class="field-group">
+      <label class="field-label">Add Products</label>
+      <div class="prod-search-wrap">
+        <input class="field-input" id="no-prod-search" type="text" placeholder="Search product name…" oninput="searchProducts(this.value)" autocomplete="off"/>
+        <div class="prod-dropdown" id="no-prod-dropdown"></div>
+      </div>
+      <div id="no-size-picker" style="display:none;"></div>
+    </div>
+    <div id="no-items-builder" style="display:none;">
+      <div class="order-items-builder" id="no-items-list"></div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Delivery Fee (TND)</label>
+      <input class="field-input" id="no-delivery" type="number" value="8" min="0" oninput="updateOrderTotal()"/>
+    </div>
+    <div style="background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;" id="no-total-box">
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted2);margin-bottom:6px;"><span>Products</span><span id="no-subtotal">0 TND</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted2);margin-bottom:8px;"><span>Delivery</span><span id="no-delivery-display">8 TND</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:var(--text);border-top:1px solid var(--border);padding-top:8px;"><span>Total (COD)</span><span style="color:var(--y)" id="no-total">8 TND</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-new-order')">Cancel</button>
+      <button class="btn-primary" onclick="saveNewOrder()">Create Order</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════
+// SHARED DATA KEY — syncs with store via localStorage
+// ════════════════════════════════════════════
+const STORE_KEY = 'IRONGYM_STORE_DATA';
+
+const CAT_NAMES={clothes:'Gym Clothes',protein:'Protein & Vitamins',boxing:'Martial Arts',gym:'Equipment'};
+const CAT_PRESETS={
+  clothes:['XS','S','M','L','XL','XXL'],
+  boxing:['S/M','L/XL','10oz','12oz','14oz','16oz'],
+  gym:['S','M','L'],
+  protein:['250g','500g','1kg','2kg','Chocolate','Vanilla','Strawberry','Fruit Punch','Blue Razz'],
+};
+const CAT_COLORS={clothes:'#f97316',protein:'#3b82f6',boxing:'#e53e3e',gym:'#22c55e'};
+const STATUS_FLOW=['pending','confirmed','shipped','delivered'];
+
+// ── DEFAULT DATA ──
+const DEFAULT_PRODUCTS=[
+  {id:101,name:'Oversized Tee Black',cat:'clothes',price:89,oldPrice:null,desc:'Drop shoulder, premium cotton. Limited stock.',badge:'Bestseller',img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop',variants:[{name:'XS',stock:3},{name:'S',stock:5},{name:'M',stock:4},{name:'L',stock:4},{name:'XL',stock:2}],status:'active'},
+  {id:102,name:'Raglan Long Sleeve',cat:'clothes',price:75,oldPrice:null,desc:'Camo sleeves, performance fit. Perfect for winter training.',badge:'New',img:'https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=400&h=500&fit=crop',variants:[{name:'S',stock:2},{name:'M',stock:4},{name:'L',stock:3}],status:'active'},
+  {id:103,name:'Performance Tee',cat:'clothes',price:45,oldPrice:null,desc:'Lightweight moisture-wicking fabric.',badge:null,img:'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400&h=500&fit=crop',variants:[{name:'S',stock:6},{name:'M',stock:8},{name:'L',stock:5},{name:'XL',stock:3}],status:'active'},
+  {id:104,name:'Muscle Tank',cat:'clothes',price:40,oldPrice:null,desc:'Ultra-comfortable tank for intense sessions.',badge:'Summer',img:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=500&fit=crop',variants:[{name:'S',stock:4},{name:'M',stock:5},{name:'L',stock:3}],status:'active'},
+  {id:105,name:'Iron Hoodie',cat:'clothes',price:90,oldPrice:null,desc:'Heavyweight fleece hoodie with IRON GYM branding.',badge:null,img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop',variants:[{name:'S',stock:1},{name:'M',stock:2},{name:'L',stock:1}],status:'active'},
+  {id:106,name:'Training Shorts',cat:'clothes',price:35,oldPrice:null,desc:'4-way stretch fabric, side pockets.',badge:'Hot',img:'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=400&h=500&fit=crop',variants:[{name:'S',stock:9},{name:'M',stock:10},{name:'L',stock:8},{name:'XL',stock:4}],status:'active'},
+  {id:201,name:'Whey Protein 1kg',cat:'protein',price:89,oldPrice:110,desc:'25g protein per serving. Available in 3 flavours.',badge:'Top Seller',img:'https://images.unsplash.com/photo-1579722820308-d74e571900a9?w=400&h=500&fit=crop',variants:[{name:'Chocolate',stock:5},{name:'Vanilla',stock:4},{name:'Strawberry',stock:3}],status:'active'},
+  {id:202,name:'Creatine Monohydrate',cat:'protein',price:55,oldPrice:null,desc:'Pure creatine monohydrate, unflavoured.',badge:null,img:'https://images.unsplash.com/photo-1548438294-1ad5d5f4f063?w=400&h=500&fit=crop',variants:[{name:'250g',stock:12},{name:'500g',stock:8}],status:'active'},
+  {id:203,name:'BCAA Complex',cat:'protein',price:48,oldPrice:null,desc:'Essential amino acids for muscle recovery.',badge:null,img:'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=500&fit=crop',variants:[{name:'Watermelon',stock:2},{name:'Citrus',stock:1}],status:'active'},
+  {id:204,name:'Pre-Workout TNT',cat:'protein',price:65,oldPrice:null,desc:'High-energy pre-workout formula.',badge:'New',img:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=500&fit=crop',stock:8,variants:null,status:'active'},
+  {id:301,name:'Boxing Gloves Pro',cat:'boxing',price:79,oldPrice:null,desc:'Professional grade, perfect for training and sparring.',badge:'Pro',img:'https://images.unsplash.com/photo-1547919307-1ecb10702e6f?w=400&h=500&fit=crop',variants:[{name:'10oz',stock:3},{name:'12oz',stock:5},{name:'14oz',stock:2}],status:'active'},
+  {id:302,name:'Hand Wraps 4m',cat:'boxing',price:18,oldPrice:null,desc:'Essential hand protection for boxing and MMA.',badge:null,img:'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?w=400&h=500&fit=crop',variants:[{name:'Black',stock:15},{name:'Red',stock:14},{name:'Blue',stock:11}],status:'active'},
+  {id:303,name:'Speed Jump Rope',cat:'boxing',price:28,oldPrice:null,desc:'High-speed steel cable rope for cardio.',badge:'Hot',img:'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=500&fit=crop',stock:12,variants:null,status:'active'},
+  {id:401,name:'Resistance Bands Set',cat:'gym',price:25,oldPrice:null,desc:'5-band set for full body resistance training.',badge:'Sale',img:'https://images.unsplash.com/photo-1598289431512-b97b0917affc?w=400&h=500&fit=crop',variants:[{name:'Light',stock:7},{name:'Medium',stock:6},{name:'Heavy',stock:6}],status:'active'},
+  {id:402,name:'Yoga Mat 6mm',cat:'gym',price:35,oldPrice:null,desc:'Non-slip TPE yoga and workout mat.',badge:null,img:'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=500&fit=crop',stock:11,variants:null,status:'active'},
+  {id:403,name:'Gym Grip Gloves',cat:'gym',price:29,oldPrice:null,desc:'Full finger gloves with padded palm grip.',badge:null,img:'https://images.unsplash.com/photo-1516481265257-97e5f4bc50d5?w=400&h=500&fit=crop',variants:[{name:'S',stock:5},{name:'M',stock:6},{name:'L',stock:4}],status:'active'},
+  {id:404,name:'Shaker Bottle 700ml',cat:'gym',price:18,oldPrice:null,desc:'Leak-proof BPA-free shaker.',badge:null,img:'https://images.unsplash.com/photo-1579722820308-d74e571900a9?w=400&h=500&fit=crop',stock:28,variants:null,status:'active'},
+];
+const DEFAULT_ORDERS=[
+  {id:'#IG-0041',customer:'Ahmed Ben Salem',phone:'+21658630321',city:'Kasserine',items:[{name:'Whey Protein 1kg',size:'Chocolate',qty:1,price:89},{name:'Iron Hoodie',size:'M',qty:1,price:90}],total:187,status:'pending',date:'2025-05-24'},
+  {id:'#IG-0040',customer:'Mohamed Trabelsi',phone:'+21622445110',city:'Tunis',items:[{name:'Boxing Gloves Pro',size:'12oz',qty:1,price:79}],total:87,status:'confirmed',date:'2025-05-23'},
+  {id:'#IG-0039',customer:'Sonia Mejri',phone:'+21655781002',city:'Sfax',items:[{name:'Resistance Bands Set',size:'Medium',qty:2,price:25},{name:'Yoga Mat 6mm',size:'-',qty:1,price:35}],total:93,status:'shipped',date:'2025-05-23'},
+  {id:'#IG-0038',customer:'Karim Boussaid',phone:'+21698332441',city:'Sousse',items:[{name:'Pre-Workout TNT',size:'-',qty:1,price:65}],total:73,status:'delivered',date:'2025-05-22'},
+  {id:'#IG-0037',customer:'Rania Gharbi',phone:'+21620114887',city:'Nabeul',items:[{name:'Muscle Tank',size:'L',qty:2,price:40},{name:'Training Shorts',size:'M',qty:1,price:35}],total:123,status:'pending',date:'2025-05-22'},
+  {id:'#IG-0036',customer:'Fares Mansour',phone:'+21654662009',city:'Bizerte',items:[{name:'Hand Wraps 4m',size:'Black',qty:1,price:18}],total:26,status:'delivered',date:'2025-05-21'},
+  {id:'#IG-0035',customer:'Nour Belhaj',phone:'+21627990336',city:'Gabes',items:[{name:'BCAA Complex',size:'Watermelon',qty:1,price:48}],total:56,status:'cancelled',date:'2025-05-20'},
+  {id:'#IG-0034',customer:'Slim Ben Amara',phone:'+21652773118',city:'Kasserine',items:[{name:'Oversized Tee Black',size:'L',qty:1,price:89}],total:97,status:'confirmed',date:'2025-05-20'},
+];
+const DEFAULT_CUSTOMERS=[
+  {id:1,name:'Ahmed Ben Salem',phone:'+21658630321',city:'Kasserine',orders:5,spent:412,joined:'Nov 2024'},
+  {id:2,name:'Mohamed Trabelsi',phone:'+21622445110',city:'Tunis',orders:3,spent:217,joined:'Jan 2025'},
+  {id:3,name:'Sonia Mejri',phone:'+21655781002',city:'Sfax',orders:7,spent:581,joined:'Aug 2024'},
+  {id:4,name:'Karim Boussaid',phone:'+21698332441',city:'Sousse',orders:2,spent:146,joined:'Mar 2025'},
+  {id:5,name:'Rania Gharbi',phone:'+21620114887',city:'Nabeul',orders:4,spent:308,joined:'Dec 2024'},
+  {id:6,name:'Fares Mansour',phone:'+21654662009',city:'Bizerte',orders:6,spent:490,joined:'Sep 2024'},
+];
+const DEFAULT_OFFERS=[
+  {id:1,title:'Flash Sale',desc:'30% off all gym clothing this weekend only',tag:'FLASH SALE',badgeText:'30% OFF',discount:30,price:0,oldPrice:0,scope:'clothes',start:'2025-05-24',end:'2025-05-26',img:'https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=400&h=200&fit=crop',active:true},
+  {id:2,title:'Protein Drop',desc:'New flavours just arrived — Chocolate, Vanilla & Strawberry',tag:'NEW ARRIVAL',badgeText:'NEW',discount:0,price:89,oldPrice:0,scope:'protein',start:'2025-05-20',end:'2025-06-01',img:'https://images.unsplash.com/photo-1579722820308-d74e571900a9?w=400&h=200&fit=crop',active:true},
+  {id:3,title:'Boxing Bundle',desc:'Get gloves + wraps + rope at special combo price',tag:'BUNDLE DEAL',badgeText:'15% OFF',discount:15,price:99,oldPrice:137,scope:'boxing',start:'2025-05-15',end:'2025-05-30',img:'https://images.unsplash.com/photo-1547919307-1ecb10702e6f?w=400&h=200&fit=crop',active:false},
+];
+const DEFAULT_SETTINGS={
+  storeName:'IRON GYM OG',
+  wa:'+21658630321',
+  deliveryFee:8,
+  freeDeliveryAbove:150,
+  city:'Kasserine, Tunisia',
+};
+
+// ── LIVE DATA ──
+let PRODUCTS, ORDERS, CUSTOMERS, OFFERS, SETTINGS;
+
+function loadData(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    if(raw){
+      const d=JSON.parse(raw);
+      PRODUCTS=d.products||DEFAULT_PRODUCTS;
+      ORDERS=d.orders||DEFAULT_ORDERS;
+      CUSTOMERS=d.customers||DEFAULT_CUSTOMERS;
+      OFFERS=d.offers||DEFAULT_OFFERS;
+      SETTINGS=d.settings||DEFAULT_SETTINGS;
+    } else {
+      PRODUCTS=JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      ORDERS=JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+      CUSTOMERS=JSON.parse(JSON.stringify(DEFAULT_CUSTOMERS));
+      OFFERS=JSON.parse(JSON.stringify(DEFAULT_OFFERS));
+      SETTINGS=JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+      syncData();
+    }
+  } catch(e){
+    PRODUCTS=JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+    ORDERS=JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+    CUSTOMERS=JSON.parse(JSON.stringify(DEFAULT_CUSTOMERS));
+    OFFERS=JSON.parse(JSON.stringify(DEFAULT_OFFERS));
+    SETTINGS=JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+  }
+}
+
+let syncTimer;
+function syncData(){
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>{
+    try{
+      localStorage.setItem(STORE_KEY,JSON.stringify({products:PRODUCTS,orders:ORDERS,customers:CUSTOMERS,offers:OFFERS,settings:SETTINGS}));
+      const ind=document.getElementById('sync-indicator');
+      ind.classList.add('show');
+      setTimeout(()=>ind.classList.remove('show'),1800);
+    }catch(e){console.warn('Sync failed',e);}
+  },300);
+}
+
+// ── HELPERS ──
+function totalStock(p){return p.variants&&p.variants.length?p.variants.reduce((a,v)=>a+v.stock,0):(p.stock||0);}
+function minStock(p){return p.variants&&p.variants.length?Math.min(...p.variants.map(v=>v.stock)):(p.stock||0);}
+function stockColor(s){return s===0?'var(--red)':s<=3?'var(--red)':s<=8?'var(--orange)':'var(--text2)';}
+function statusPill(s){
+  const m={pending:'pill-yellow',confirmed:'pill-blue',shipped:'pill-orange',delivered:'pill-green',cancelled:'pill-red'};
+  return `<span class="pill ${m[s]||'pill-yellow'}">${s}</span>`;
+}
+function variantChips(p){
+  if(!p.variants||!p.variants.length) return '';
+  return `<div class="variant-chips">${p.variants.map(v=>`<span class="vchip ${v.stock===0?'oos':v.stock<=2?'critical':v.stock<=5?'low':''}"><span class="vchip-name">${v.name}</span><span class="vchip-stock"> ${v.stock}</span></span>`).join('')}</div>`;
+}
+function daysLeft(endStr){
+  if(!endStr) return null;
+  return Math.ceil((new Date(endStr)-new Date())/(1000*60*60*24));
+}
+function isSoldOut(p){return p.status==='soldout'||totalStock(p)===0;}
+
+// ── NAVIGATION ──
+const PAGE_TITLES={dashboard:'Dashboard',orders:'Orders',products:'Products',offers:'Offers',customers:'Customers',settings:'Settings'};
+const BN_MAP={dashboard:'dashboard',orders:'orders',products:'products',offers:'offers'};
+let currentPage='dashboard', currentOrderFilter='all', currentProductFilter='all', currentOrderId=null;
+
+function goPage(page){
+  closeDrawer();
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pg-'+page).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>{if(i.getAttribute('onclick')?.includes("'"+page+"'"))i.classList.add('active');});
+  document.querySelectorAll('.bn-tab').forEach(t=>t.classList.remove('active'));
+  const bk=Object.keys(BN_MAP).find(k=>BN_MAP[k]===page);
+  document.getElementById(bk?'bn-'+bk:'bn-more')?.classList.add('active');
+  document.getElementById('topbar-title').textContent=PAGE_TITLES[page]||page;
+  const ctas={dashboard:'+ Add Product',orders:null,products:'+ Add Product',offers:'+ New Offer',customers:null,settings:null};
+  const cta=document.getElementById('topbar-cta');
+  if(ctas[page]){cta.textContent=ctas[page];cta.style.display='';}else{cta.style.display='none';}
+  currentPage=page;
+  renderPage(page);
+}
+function topbarCTA(){
+  if(currentPage==='products')openAddProduct();
+  else if(currentPage==='offers')openAddOffer();
+  else openAddProduct();
+}
+function renderPage(p){({dashboard:renderDashboard,orders:renderOrders,products:renderProducts,offers:renderOffers,customers:renderCustomers})[p]?.();}
+function openDrawer(){document.getElementById('sidebar').classList.add('open');document.getElementById('drawer-overlay').classList.add('open');}
+function closeDrawer(){document.getElementById('sidebar').classList.remove('open');document.getElementById('drawer-overlay').classList.remove('open');}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const pending=ORDERS.filter(o=>o.status==='pending');
+  const revenue=ORDERS.filter(o=>o.status==='delivered').reduce((a,o)=>a+o.total,0);
+  const low=PRODUCTS.filter(p=>minStock(p)<=5&&p.status!=='hidden');
+  document.getElementById('ds-orders').textContent=ORDERS.filter(o=>o.status!=='cancelled').length;
+  document.getElementById('ds-pending').textContent=pending.length+' pending';
+  document.getElementById('ds-revenue').textContent=revenue.toLocaleString();
+  document.getElementById('ds-products').textContent=PRODUCTS.length;
+  document.getElementById('ds-lowstock').innerHTML=low.length
+    ?`<span class="stat-down">${low.length} low stock</span>`
+    :'<span class="stat-up">All stocked ✅</span>';
+  const badge=document.getElementById('sb-orders-badge');
+  if(pending.length){badge.textContent=pending.length;badge.style.display='';}else{badge.style.display='none';}
+  document.getElementById('dash-pending-orders').innerHTML=pending.length?pending.map(o=>`
+    <div class="metric-row" style="cursor:pointer;" onclick="openOrder('${o.id}')">
+      <div style="flex:1;min-width:0;">
+        <div class="metric-name">${o.id} — ${o.customer}</div>
+        <div style="font-size:11px;color:var(--muted2);margin-top:2px;">${o.city} · ${o.date} · ${o.items.length} item${o.items.length>1?'s':''}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <a href="https://wa.me/${o.phone.replace(/\D/g,'')}" target="_blank" onclick="event.stopPropagation()" style="font-size:18px;text-decoration:none;">💬</a>
+        <span class="metric-val">${o.total} TND</span>
+      </div>
+    </div>`).join('')
+    :`<div style="padding:20px 0;text-align:center;color:var(--muted2);font-weight:600;font-size:13px;">✅ No pending orders right now</div>`;
+  document.getElementById('dash-lowstock').innerHTML=low.length?low.map(p=>`
+    <div class="metric-row">
+      <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+        <img src="${p.img}" style="width:32px;height:32px;border-radius:5px;object-fit:cover;flex-shrink:0;" onerror="this.style.display='none'"/>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);">${p.name}</div>
+          ${(p.variants&&p.variants.length)?variantChips(p):`<div style="font-size:11px;color:var(--orange);margin-top:3px;">${totalStock(p)} units left</div>`}
+        </div>
+      </div>
+      <button class="act-btn success" onclick="quickRestock(${p.id})">+10</button>
+    </div>`).join('')
+    :`<div style="padding:20px 0;text-align:center;color:var(--muted2);font-weight:600;font-size:13px;">✅ All products well stocked</div>`;
+}
+
+// ── ORDERS ──
+function renderOrders(){
+  const list=currentOrderFilter==='all'?ORDERS:ORDERS.filter(o=>o.status===currentOrderFilter);
+  document.getElementById('orders-tbody').innerHTML=list.length?list.map(o=>`
+    <tr>
+      <td class="td-bold td-mono">${o.id}</td>
+      <td><div style="font-weight:700;color:var(--text)">${o.customer}</div><div style="font-size:11px;color:var(--muted2)">${o.city}</div></td>
+      <td>${o.items.map(i=>`${i.name}${i.size&&i.size!=='-'?' ('+i.size+')':''} ×${i.qty}`).join(', ')}</td>
+      <td class="td-bold td-mono">${o.total} TND</td>
+      <td>${statusPill(o.status)}</td>
+      <td style="color:var(--muted2);font-size:12px;">${o.date}</td>
+      <td><div style="display:flex;gap:5px;">
+        <button class="act-btn" onclick="openOrder('${o.id}')">View</button>
+        ${o.status!=='delivered'&&o.status!=='cancelled'?`<button class="act-btn success" onclick="advanceOrderById('${o.id}')">→ Next</button>`:''}
+        ${o.status==='pending'?`<button class="act-btn danger" onclick="cancelOrder('${o.id}')">Cancel</button>`:''}
+      </div></td>
+    </tr>`).join('')
+    :`<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📭</div>No orders here</div></td></tr>`;
+  document.getElementById('orders-mcards').innerHTML=list.length?list.map(o=>`
+    <div class="m-card">
+      <div class="m-card-hd">
+        <div><div class="m-card-title">${o.id}</div><div class="m-card-sub">${o.customer} · ${o.city}</div></div>
+        ${statusPill(o.status)}
+      </div>
+      <div class="m-card-body">
+        <div class="m-field"><div class="m-field-label">Total</div><div class="m-field-val" style="color:var(--y)">${o.total} TND</div></div>
+        <div class="m-field"><div class="m-field-label">Items</div><div class="m-field-val">${o.items.length}</div></div>
+        <div class="m-field"><div class="m-field-label">Date</div><div class="m-field-val">${o.date}</div></div>
+      </div>
+      <div class="m-card-actions">
+        <button class="act-btn" onclick="openOrder('${o.id}')">View Detail</button>
+        ${o.status!=='delivered'&&o.status!=='cancelled'?`<button class="act-btn success" onclick="advanceOrderById('${o.id}')">Advance →</button>`:''}
+        ${o.status==='pending'?`<button class="act-btn danger" onclick="cancelOrder('${o.id}')">Cancel</button>`:''}
+        <a href="https://wa.me/${o.phone.replace(/\D/g,'')}" target="_blank" class="act-btn">💬 WA</a>
+      </div>
+    </div>`).join('')
+    :`<div class="empty-state"><div class="empty-icon">📭</div>No orders here</div>`;
+}
+function filterOrders(s,el){
+  currentOrderFilter=s;
+  document.querySelectorAll('#order-tabs .tab-item').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderOrders();
+}
+function openOrder(id){
+  const o=ORDERS.find(x=>x.id===id);if(!o) return;
+  currentOrderId=id;
+  const idx=STATUS_FLOW.indexOf(o.status),next=STATUS_FLOW[idx+1];
+  const btn=document.getElementById('order-next-btn');
+  if(next&&o.status!=='cancelled'){btn.textContent='Mark as '+next.charAt(0).toUpperCase()+next.slice(1);btn.style.display='';}
+  else btn.style.display='none';
+  document.getElementById('order-detail-content').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+      <div><div style="font-size:18px;font-weight:800;color:var(--text)">${o.id}</div><div style="font-size:12px;color:var(--muted2)">${o.date}</div></div>
+      ${statusPill(o.status)}
+    </div>
+    <div style="background:var(--panel2);border-radius:10px;padding:12px;margin-bottom:12px;">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;">Customer</div>
+      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">${o.customer}</div>
+      <div style="font-size:13px;color:var(--muted2);margin-bottom:10px;">${o.phone} · ${o.city}</div>
+      <div class="wa-tpl-label">WhatsApp Messages</div>
+      ${waTplBtn(o,'confirmed')}${waTplBtn(o,'shipped')}${waTplBtn(o,'delivered')}
+    </div>
+    <div style="background:var(--panel2);border-radius:10px;padding:12px;">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;">Items</div>
+      ${o.items.map(i=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;">
+        <span style="font-weight:600;color:var(--text)">${i.name}${i.size&&i.size!=='-'?' <span style="color:var(--muted2);font-weight:500">('+i.size+')</span>':''} ×${i.qty}</span>
+        <span style="font-family:JetBrains Mono,monospace;color:var(--y)">${i.price*i.qty} TND</span>
+      </div>`).join('')}
+      <div style="display:flex;justify-content:space-between;padding:10px 0 0;font-weight:800;color:var(--text);">
+        <span>Total (Cash on Delivery)</span><span style="color:var(--y)">${o.total} TND</span>
+      </div>
+    </div>`;
+  openModal('modal-order');
+}
+function advanceOrder(){if(currentOrderId){advanceOrderById(currentOrderId);closeModal('modal-order');}}
+function advanceOrderById(id){
+  const o=ORDERS.find(x=>x.id===id);if(!o)return;
+  const i=STATUS_FLOW.indexOf(o.status);
+  if(i<STATUS_FLOW.length-1){o.status=STATUS_FLOW[i+1];toast(`Order ${id} → ${o.status} ✅`);syncData();renderOrders();renderDashboard();}
+}
+function cancelOrder(id){
+  if(!confirm('Cancel this order?'))return;
+  const o=ORDERS.find(x=>x.id===id);
+  if(o){o.status='cancelled';toast('Order cancelled');syncData();renderOrders();renderDashboard();}
+}
+
+// ── PRODUCTS ──
+function renderProducts(){
+  const list=currentProductFilter==='all'?PRODUCTS:PRODUCTS.filter(p=>p.cat===currentProductFilter);
+  document.getElementById('products-tbody').innerHTML=list.length?list.map(p=>{
+    const tot=totalStock(p),hasV=p.variants&&p.variants.length;
+    const oos=isSoldOut(p),hidden=p.status==='hidden';
+    return `<tr style="${oos||hidden?'opacity:.55':''}">
+      <td><div class="prod-img-cell"><img src="${p.img}" class="prod-thumb" onerror="this.style.display='none'"/>
+        <div>
+          <div class="td-bold">${p.name}</div>
+          ${oos?'<div style="font-size:10px;color:var(--red);font-weight:700;margin-top:2px;">SOLD OUT</div>':''}
+          ${hidden?'<div style="font-size:10px;color:var(--muted2);font-weight:700;margin-top:2px;">HIDDEN</div>':''}
+          ${hasV&&!oos?`<div style="margin-top:4px;">${variantChips(p)}</div>`:''}
+        </div>
+      </div></td>
+      <td>${CAT_NAMES[p.cat]}</td>
+      <td class="td-bold td-mono">${p.price} TND${p.oldPrice?`<div style="font-size:10px;color:var(--muted2);text-decoration:line-through;">${p.oldPrice} TND</div>`:''}</td>
+      <td><div style="font-weight:700;color:${oos?'var(--red)':stockColor(tot)}">${oos?'—':tot}</div>${hasV&&!oos?`<div style="font-size:10px;color:var(--muted2)">${p.variants.length} variants</div>`:''}</td>
+      <td>${p.badge?`<span class="pill pill-yellow">${p.badge}</span>`:'—'}</td>
+      <td><div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="act-btn" onclick="editProduct(${p.id})">Edit</button>
+        <button class="act-btn" onclick="duplicateProduct(${p.id})" title="Duplicate">⎘</button>
+        ${hasV?`<button class="act-btn success" onclick="openVariantRestock(${p.id})">Stock</button>`:`<button class="act-btn success" onclick="quickRestock(${p.id})">+10</button>`}
+        <button class="act-btn ${oos?'success':'danger'}" onclick="cycleStatus(${p.id})">${p.status==='active'?'Sold Out':p.status==='soldout'?'Hide':'Activate'}</button>
+        <button class="act-btn danger" onclick="deleteProduct(${p.id})">Del</button>
+      </div></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📦</div>No products</div></td></tr>`;
+  document.getElementById('products-mcards').innerHTML=list.map(p=>{
+    const tot=totalStock(p),hasV=p.variants&&p.variants.length;
+    const oos=isSoldOut(p);
+    return `<div class="m-card" style="${oos||p.status==='hidden'?'opacity:.6':''}">
+      <div class="m-card-hd">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="${p.img}" style="width:42px;height:42px;border-radius:8px;object-fit:cover;" onerror="this.style.display='none'"/>
+          <div>
+            <div class="m-card-title">${p.name}</div>
+            <div class="m-card-sub">${CAT_NAMES[p.cat]}${oos?' · <span style="color:var(--red)">SOLD OUT</span>':p.status==='hidden'?' · HIDDEN':''}</div>
+          </div>
+        </div>
+        <span style="font-family:JetBrains Mono,monospace;font-weight:700;color:var(--y)">${p.price} TND</span>
+      </div>
+      ${hasV&&!oos?`<div style="margin-bottom:10px;">${variantChips(p)}</div>`:''}
+      <div class="m-card-body">
+        <div class="m-field"><div class="m-field-label">Stock</div><div class="m-field-val" style="color:${oos?'var(--red)':stockColor(tot)}">${oos?'—':tot}</div></div>
+        <div class="m-field"><div class="m-field-label">Badge</div><div class="m-field-val">${p.badge||'—'}</div></div>
+      </div>
+      <div class="m-card-actions">
+        <button class="act-btn" onclick="editProduct(${p.id})">Edit</button>
+        <button class="act-btn" onclick="duplicateProduct(${p.id})">Duplicate</button>
+        ${hasV?`<button class="act-btn success" onclick="openVariantRestock(${p.id})">Stock</button>`:`<button class="act-btn success" onclick="quickRestock(${p.id})">+10</button>`}
+        <button class="act-btn ${oos?'success':'danger'}" onclick="cycleStatus(${p.id})">${p.status==='active'?'Sold Out':p.status==='soldout'?'Hide':'Activate'}</button>
+        <button class="act-btn danger" onclick="deleteProduct(${p.id})">Del</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function filterProducts(cat,el){currentProductFilter=cat;document.querySelectorAll('#pg-products .tab-item').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderProducts();}
+function deleteProduct(id){if(!confirm('Delete this product?'))return;PRODUCTS=PRODUCTS.filter(p=>p.id!==id);syncData();renderProducts();renderDashboard();toast('Product deleted');}
+function quickRestock(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;if(p.variants&&p.variants.length){openVariantRestock(id);}else{p.stock=(p.stock||0)+10;toast(`${p.name} +10 ✅`);syncData();renderProducts();renderDashboard();}}
+function cycleStatus(id){
+  const p=PRODUCTS.find(x=>x.id===id);if(!p)return;
+  if(p.status==='active') p.status='soldout';
+  else if(p.status==='soldout') p.status='hidden';
+  else p.status='active';
+  toast(`"${p.name}" → ${p.status}`);syncData();renderProducts();renderDashboard();
+}
+function duplicateProduct(id){
+  const p=PRODUCTS.find(x=>x.id===id);if(!p)return;
+  const clone=JSON.parse(JSON.stringify(p));
+  clone.id=Math.max(...PRODUCTS.map(x=>x.id))+1;
+  clone.name='Copy of '+clone.name;
+  clone.badge=null;
+  PRODUCTS.splice(PRODUCTS.indexOf(p)+1,0,clone);
+  syncData();renderProducts();toast(`"${p.name}" duplicated ✅`);
+}
+
+// ── OFFERS ──
+function renderOffers(){
+  const grid=document.getElementById('offers-grid');
+  const empty=document.getElementById('offers-empty');
+  if(!OFFERS.length){grid.innerHTML='';empty.style.display='';return;}
+  empty.style.display='none';
+  grid.innerHTML=OFFERS.map(o=>{
+    const dl=daysLeft(o.end);
+    const expired=dl!==null&&dl<0;
+    const soon=dl!==null&&dl>=0&&dl<=3;
+    const catColor=CAT_COLORS[o.scope]||'#888';
+    const scopeLabel=o.scope==='all'?'All Products':CAT_NAMES[o.scope]||o.scope;
+    const statusBadge=expired?`<span class="pill pill-red">Expired</span>`:o.active?`<span class="pill pill-green">Active</span>`:`<span class="pill pill-red">Inactive</span>`;
+    const imgEl=o.img
+      ?`<img src="${o.img}" class="offer-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="offer-img-ph" style="display:none">🎁</div>`
+      :`<div class="offer-img-ph" style="background:linear-gradient(135deg,${catColor}22,${catColor}44)">🎁</div>`;
+    return `<div class="offer-card ${(!o.active||expired)?'inactive':''}">
+      ${imgEl}
+      <div class="offer-body">
+        <div class="offer-top">
+          <div class="offer-name">${o.title}</div>
+          ${statusBadge}
+        </div>
+        <div class="offer-desc">${o.desc}</div>
+        <div class="offer-meta">
+          ${o.discount>0?`<span class="offer-tag discount">🏷 ${o.discount}% OFF</span>`:''}
+          ${o.price>0?`<span class="offer-tag" style="color:var(--y);">${o.price} TND${o.oldPrice>0?` / <s>${o.oldPrice}</s>`:''}</span>`:''}
+          <span class="offer-tag">📦 ${scopeLabel}</span>
+          ${o.end?`<span class="offer-tag expiry ${soon?'soon':''}">${expired?'Ended':soon?`⚠ ${dl}d left`:'Until '+o.end}</span>`:''}
+        </div>
+        <div class="offer-actions">
+          ${!expired?`<button class="act-btn" onclick="toggleOffer(${o.id})">${o.active?'Pause':'Activate'}</button>`:''}
+          <button class="act-btn" onclick="editOffer(${o.id})">Edit</button>
+          <button class="act-btn danger" onclick="deleteOffer(${o.id})">Delete</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleOffer(id){const o=OFFERS.find(x=>x.id===id);if(o){o.active=!o.active;toast(`"${o.title}" ${o.active?'activated ✅':'paused'}`);syncData();renderOffers();}}
+function deleteOffer(id){if(!confirm('Delete this offer?'))return;OFFERS=OFFERS.filter(x=>x.id!==id);syncData();renderOffers();toast('Offer deleted');}
+
+// ── CUSTOMERS ──
+function renderCustomers(){
+  document.getElementById('customers-tbody').innerHTML=CUSTOMERS.map(c=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:30px;height:30px;border-radius:50%;background:var(--panel2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--y);flex-shrink:0;">${c.name[0]}</div>
+        <span class="td-bold">${c.name}</span></div></td>
+      <td>${c.city}</td><td class="td-bold">${c.orders}</td>
+      <td class="td-bold td-mono" style="color:var(--y)">${c.spent} TND</td>
+      <td style="color:var(--muted2);font-size:12px">${c.joined}</td>
+      <td><a href="https://wa.me/${c.phone.replace(/\D/g,'')}" target="_blank" class="act-btn">📞 WhatsApp</a></td>
+    </tr>`).join('');
+  document.getElementById('customers-mcards').innerHTML=CUSTOMERS.map(c=>`
+    <div class="m-card">
+      <div class="m-card-hd">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--panel2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:var(--y);flex-shrink:0;">${c.name[0]}</div>
+          <div><div class="m-card-title">${c.name}</div><div class="m-card-sub">${c.city} · ${c.joined}</div></div>
+        </div>
+      </div>
+      <div class="m-card-body">
+        <div class="m-field"><div class="m-field-label">Orders</div><div class="m-field-val">${c.orders}</div></div>
+        <div class="m-field"><div class="m-field-label">Spent</div><div class="m-field-val" style="color:var(--y)">${c.spent} TND</div></div>
+      </div>
+      <div class="m-card-actions">
+        <a href="https://wa.me/${c.phone.replace(/\D/g,'')}" target="_blank" class="act-btn">📞 WhatsApp</a>
+      </div>
+    </div>`).join('');
+}
+
+// ── SETTINGS ──
+function saveSettings(){
+  SETTINGS={
+    storeName:document.getElementById('cfg-name').value.trim()||'IRON GYM OG',
+    wa:document.getElementById('cfg-wa').value.trim(),
+    deliveryFee:parseFloat(document.getElementById('cfg-delivery').value)||8,
+    freeDeliveryAbove:parseFloat(document.getElementById('cfg-free-delivery').value)||150,
+    city:document.getElementById('cfg-city').value.trim(),
+  };
+  syncData();toast('Settings saved & synced ✅');
+}
+function loadSettingsForm(){
+  document.getElementById('cfg-name').value=SETTINGS.storeName||'IRON GYM OG';
+  document.getElementById('cfg-wa').value=SETTINGS.wa||'+21658630321';
+  document.getElementById('cfg-delivery').value=SETTINGS.deliveryFee||8;
+  document.getElementById('cfg-free-delivery').value=SETTINGS.freeDeliveryAbove||150;
+  document.getElementById('cfg-city').value=SETTINGS.city||'Kasserine, Tunisia';
+}
+
+// ── MODALS ──
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');if(document.getElementById(id).dataset)document.getElementById(id).dataset.editId='';}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+// ── PRODUCT MODAL ──
+let variantMode='simple', variantRowId=0;
+function previewImg(){
+  const url=document.getElementById('p-img').value.trim();
+  const prev=document.getElementById('p-img-preview');
+  const ph=document.getElementById('p-img-ph');
+  if(url){prev.src=url;prev.classList.add('loaded');ph.style.display='none';}
+  else{prev.classList.remove('loaded');ph.style.display='';}
+}
+function setVariantMode(mode){
+  variantMode=mode;
+  document.getElementById('vmt-simple').classList.toggle('active',mode==='simple');
+  document.getElementById('vmt-variant').classList.toggle('active',mode==='variant');
+  document.getElementById('simple-stock-section').style.display=mode==='simple'?'':'none';
+  document.getElementById('variant-stock-section').style.display=mode==='variant'?'':'none';
+  if(mode==='variant') refreshPresets();
+}
+function onCatChange(){if(variantMode==='variant')refreshPresets();}
+function refreshPresets(){
+  const cat=document.getElementById('p-cat').value;
+  document.getElementById('preset-row').innerHTML=(CAT_PRESETS[cat]||[]).map(s=>`<button class="preset-btn" onclick="addPresetVariant('${s}')">${s}</button>`).join('');
+}
+function addPresetVariant(name){
+  const existing=[...document.querySelectorAll('#variant-rows .v-name-input')].map(i=>i.value.trim().toLowerCase());
+  if(existing.includes(name.toLowerCase()))return;
+  addVariantRow(name,0);
+}
+function addVariantRow(name='',stock=0){
+  const id='vrow-'+(++variantRowId);
+  const row=document.createElement('div');
+  row.className='variant-row';row.id=id;
+  row.innerHTML=`<div class="v-name"><input class="v-input v-name-input" type="text" placeholder="e.g. M or Chocolate" value="${name}" oninput="updateVariantTotal()"/></div>
+    <div class="v-stock"><input class="v-input v-stock-input" type="number" min="0" placeholder="Qty" value="${stock}" oninput="updateVariantTotal()"/></div>
+    <button class="v-del" onclick="document.getElementById('${id}').remove();updateVariantTotal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>`;
+  document.getElementById('variant-rows').appendChild(row);
+  updateVariantTotal();
+  if(!name) row.querySelector('.v-name-input').focus();
+}
+function updateVariantTotal(){
+  const total=[...document.querySelectorAll('#variant-rows .v-stock-input')].reduce((a,i)=>a+(parseInt(i.value)||0),0);
+  document.getElementById('variant-total-badge').textContent=total+' total';
+  document.getElementById('variant-total-label').textContent='Total: '+total+' units';
+}
+function readVariantRows(){
+  const names=[...document.querySelectorAll('#variant-rows .v-name-input')].map(i=>i.value.trim());
+  const stocks=[...document.querySelectorAll('#variant-rows .v-stock-input')].map(i=>parseInt(i.value)||0);
+  return names.map((n,i)=>({name:n||`Variant ${i+1}`,stock:stocks[i]})).filter(v=>v.name);
+}
+function openAddProduct(){
+  document.getElementById('modal-product-title').textContent='Add Product';
+  document.getElementById('p-name').value='';
+  document.getElementById('p-price').value='';
+  document.getElementById('p-old-price').value='';
+  document.getElementById('p-desc').value='';
+  document.getElementById('p-img').value='';
+  document.getElementById('p-stock').value='10';
+  document.getElementById('p-badge').value='';
+  document.getElementById('p-status').value='active';
+  document.getElementById('p-img-preview').classList.remove('loaded');
+  document.getElementById('p-img-ph').style.display='';
+  document.getElementById('variant-rows').innerHTML='';
+  document.getElementById('modal-product').dataset.editId='';
+  setVariantMode('simple');
+  openModal('modal-product');
+}
+function editProduct(id){
+  const p=PRODUCTS.find(x=>x.id===id);if(!p)return;
+  document.getElementById('modal-product-title').textContent='Edit Product';
+  document.getElementById('p-name').value=p.name;
+  document.getElementById('p-price').value=p.price;
+  document.getElementById('p-old-price').value=p.oldPrice||'';
+  document.getElementById('p-desc').value=p.desc||'';
+  document.getElementById('p-cat').value=p.cat;
+  document.getElementById('p-badge').value=p.badge||'';
+  document.getElementById('p-status').value=p.status||'active';
+  document.getElementById('p-img').value=p.img||'';
+  document.getElementById('modal-product').dataset.editId=id;
+  previewImg();
+  document.getElementById('variant-rows').innerHTML='';
+  if(p.variants&&p.variants.length){
+    setVariantMode('variant');
+    p.variants.forEach(v=>addVariantRow(v.name,v.stock));
+    updateVariantTotal();
+  } else {
+    setVariantMode('simple');
+    document.getElementById('p-stock').value=p.stock||0;
+  }
+  openModal('modal-product');
+}
+function saveProduct(){
+  const name=document.getElementById('p-name').value.trim();
+  const price=parseFloat(document.getElementById('p-price').value);
+  if(!name||!price){toast('Please fill name and price');return;}
+  const cat=document.getElementById('p-cat').value;
+  const badge=document.getElementById('p-badge').value||null;
+  const img=document.getElementById('p-img').value.trim()||'https://placehold.co/400x500?text=IMG';
+  const oldPrice=parseFloat(document.getElementById('p-old-price').value)||null;
+  const desc=document.getElementById('p-desc').value.trim();
+  const status=document.getElementById('p-status').value||'active';
+  const editId=parseInt(document.getElementById('modal-product').dataset.editId);
+  let variants=null,stock=0;
+  if(variantMode==='variant'){
+    variants=readVariantRows();
+    if(!variants.length){toast('Add at least one variant, or switch to Single Stock');return;}
+  } else {
+    stock=parseInt(document.getElementById('p-stock').value)||0;
+  }
+  if(editId){
+    const p=PRODUCTS.find(x=>x.id===editId);
+    if(p){Object.assign(p,{name,price,oldPrice,desc,cat,badge,img,stock,variants,status});toast('Product updated ✅');}
+  } else {
+    PRODUCTS.push({id:Math.max(...PRODUCTS.map(p=>p.id),0)+1,name,cat,price,oldPrice,desc,badge,stock,variants,img,status});
+    toast('Product added ✅');
+  }
+  closeModal('modal-product');syncData();renderProducts();renderDashboard();
+}
+
+// ── VARIANT RESTOCK ──
+let restockProductId=null;
+function openVariantRestock(id){
+  const p=PRODUCTS.find(x=>x.id===id);if(!p||!p.variants)return;
+  restockProductId=id;
+  document.getElementById('vr-title').textContent=p.name;
+  renderVRRows(p);openModal('modal-vrestock');
+}
+function renderVRRows(p){
+  document.getElementById('vr-rows').innerHTML=p.variants.map((v,i)=>{
+    const col=v.stock===0?'var(--red)':v.stock<=3?'var(--red)':v.stock<=8?'var(--orange)':'var(--green)';
+    return `<div class="ivd-row">
+      <span class="ivd-name">${v.name}</span>
+      <div class="ivd-stepper">
+        <button class="ivd-step-btn" onclick="vrStep(${i},-5)">-5</button>
+        <button class="ivd-step-btn" onclick="vrStep(${i},-1)">−</button>
+        <span class="ivd-val" id="vr-val-${i}" style="color:${col}">${v.stock}</span>
+        <button class="ivd-step-btn" onclick="vrStep(${i},1)">+</button>
+        <button class="ivd-step-btn" onclick="vrStep(${i},10)">+10</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateVRTotal(p);
+}
+function vrStep(i,d){
+  const p=PRODUCTS.find(x=>x.id===restockProductId);if(!p)return;
+  p.variants[i].stock=Math.max(0,p.variants[i].stock+d);
+  const col=p.variants[i].stock===0?'var(--red)':p.variants[i].stock<=3?'var(--red)':p.variants[i].stock<=8?'var(--orange)':'var(--green)';
+  const el=document.getElementById('vr-val-'+i);
+  if(el){el.textContent=p.variants[i].stock;el.style.color=col;}
+  updateVRTotal(p);
+}
+function updateVRTotal(p){document.getElementById('vr-total').textContent='Total: '+p.variants.reduce((a,v)=>a+v.stock,0)+' units';}
+function saveVRestock(){syncData();renderProducts();renderDashboard();closeModal('modal-vrestock');toast('Stock updated & synced ✅');}
+
+// ── OFFER MODAL ──
+let editingOfferId=null;
+function previewOfferImg(){
+  const url=document.getElementById('o-img').value.trim();
+  const prev=document.getElementById('o-img-preview');
+  const ph=document.getElementById('o-img-ph');
+  if(url){prev.src=url;prev.classList.add('loaded');ph.style.display='none';}
+  else{prev.classList.remove('loaded');ph.style.display='';}
+}
+function openAddOffer(){
+  editingOfferId=null;
+  document.getElementById('modal-offer-title').textContent='New Offer';
+  ['o-title','o-desc','o-tag','o-badge-text','o-img'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('o-discount').value='0';
+  document.getElementById('o-price').value='0';
+  document.getElementById('o-old-price').value='0';
+  document.getElementById('o-scope').value='all';
+  document.getElementById('o-start').value=new Date().toISOString().split('T')[0];
+  document.getElementById('o-end').value='';
+  document.getElementById('o-img-preview').classList.remove('loaded');
+  document.getElementById('o-img-ph').style.display='';
+  document.getElementById('offer-modal-actions').innerHTML=`
+    <button class="btn-ghost" onclick="closeModal('modal-offer')">Cancel</button>
+    <button class="btn-primary" onclick="saveOffer()">Publish Offer</button>`;
+  openModal('modal-offer');
+}
+function editOffer(id){
+  const o=OFFERS.find(x=>x.id===id);if(!o)return;
+  editingOfferId=id;
+  document.getElementById('modal-offer-title').textContent='Edit Offer';
+  document.getElementById('o-title').value=o.title;
+  document.getElementById('o-desc').value=o.desc;
+  document.getElementById('o-tag').value=o.tag||'';
+  document.getElementById('o-badge-text').value=o.badgeText||'';
+  document.getElementById('o-discount').value=o.discount||0;
+  document.getElementById('o-price').value=o.price||0;
+  document.getElementById('o-old-price').value=o.oldPrice||0;
+  document.getElementById('o-scope').value=o.scope;
+  document.getElementById('o-start').value=o.start||'';
+  document.getElementById('o-end').value=o.end||'';
+  document.getElementById('o-img').value=o.img||'';
+  previewOfferImg();
+  document.getElementById('offer-modal-actions').innerHTML=`
+    <button class="btn-ghost" onclick="closeModal('modal-offer')">Cancel</button>
+    <button class="btn-danger" onclick="deleteOffer(${id});closeModal('modal-offer')">Delete</button>
+    <button class="btn-primary" onclick="saveOffer()">Save Changes</button>`;
+  openModal('modal-offer');
+}
+function saveOffer(){
+  const title=document.getElementById('o-title').value.trim();
+  if(!title){toast('Please enter an offer title');return;}
+  const offer={
+    title,
+    desc:document.getElementById('o-desc').value.trim(),
+    tag:(document.getElementById('o-tag').value.trim()||title).toUpperCase(),
+    badgeText:document.getElementById('o-badge-text').value.trim(),
+    discount:parseInt(document.getElementById('o-discount').value)||0,
+    price:parseFloat(document.getElementById('o-price').value)||0,
+    oldPrice:parseFloat(document.getElementById('o-old-price').value)||0,
+    scope:document.getElementById('o-scope').value,
+    start:document.getElementById('o-start').value,
+    end:document.getElementById('o-end').value,
+    img:document.getElementById('o-img').value.trim(),
+    active:true,
+  };
+  if(editingOfferId){
+    const o=OFFERS.find(x=>x.id===editingOfferId);
+    if(o){Object.assign(o,offer);toast('Offer updated ✅');}
+  } else {
+    offer.id=Date.now();
+    OFFERS.push(offer);
+    toast('Offer published ✅');
+  }
+  closeModal('modal-offer');syncData();renderOffers();
+}
+
+// ── WHATSAPP TEMPLATES ──
+const WA_MSGS={
+  confirmed:o=>`مرحبا ${o.customer} 👋\nطلبك *${o.id}* تأكد! ✅\nالمجموع: *${o.total} TND*\nسنتصل بك قريباً لتحديد موعد التوصيل 🚚`,
+  shipped:  o=>`مرحبا ${o.customer} 📦\nطلبك *${o.id}* انطلق للتوصيل!\nالعنوان: ${o.city}\nالمجموع عند الاستلام: *${o.total} TND*\nشكراً لثقتك في IRON GYM OG 💪`,
+  delivered:o=>`مرحبا ${o.customer} 🎉\nطلبك *${o.id}* وصل!\nنتمنى تستمتع بمنتجاتك 💪\nشاركنا رأيك وارجع دائماً — IRON GYM OG`,
+};
+function waTplBtn(o,type){
+  const labels={confirmed:'✅ Confirm Order',shipped:'📦 Order Shipped',delivered:'🎉 Order Delivered'};
+  const msg=encodeURIComponent(WA_MSGS[type](o));
+  return `<a href="https://wa.me/${o.phone.replace(/\D/g,'')}?text=${msg}" target="_blank" class="wa-tpl-btn">${labels[type]}</a>`;
+}
+
+// ── FAB ──
+function fabAction(){
+  if(currentPage==='orders') openNewOrder();
+  else if(currentPage==='offers') openAddOffer();
+  else openAddProduct();
+}
+
+// ── NEW ORDER (with size picker) ──
+let newOrderItems=[];
+let noCurrentProd=null;
+let noSelectedSize=null;
+
+function openNewOrder(){
+  newOrderItems=[];noCurrentProd=null;noSelectedSize=null;
+  document.getElementById('no-name').value='';
+  document.getElementById('no-phone').value='';
+  document.getElementById('no-city').value='';
+  document.getElementById('no-prod-search').value='';
+  document.getElementById('no-prod-dropdown').classList.remove('open');
+  document.getElementById('no-size-picker').style.display='none';
+  document.getElementById('no-size-picker').innerHTML='';
+  document.getElementById('no-delivery').value=SETTINGS.deliveryFee||8;
+  renderNewOrderItems();updateOrderTotal();
+  openModal('modal-new-order');
+}
+function searchProducts(query){
+  const dd=document.getElementById('no-prod-dropdown');
+  noCurrentProd=null;noSelectedSize=null;
+  document.getElementById('no-size-picker').style.display='none';
+  if(!query.trim()){dd.classList.remove('open');return;}
+  const results=PRODUCTS.filter(p=>p.name.toLowerCase().includes(query.toLowerCase())&&p.status!=='hidden').slice(0,8);
+  if(!results.length){dd.innerHTML=`<div class="prod-dd-item"><span style="color:var(--muted2)">No products found</span></div>`;dd.classList.add('open');return;}
+  dd.innerHTML=results.map(p=>{
+    const oos=isSoldOut(p);
+    return `<div class="prod-dd-item ${oos?'':''}\" onclick="${oos?'':('selectOrderProduct('+p.id+')')}\" style="${oos?'opacity:.5;cursor:not-allowed':''}">
+      <span>${p.name}</span>
+      <span class="prod-dd-price">${oos?'<span style="color:var(--red)">Sold Out</span>':p.price+' TND'}</span>
+    </div>`;
+  }).join('');
+  dd.classList.add('open');
+}
+function selectOrderProduct(id){
+  const p=PRODUCTS.find(x=>x.id===id);if(!p)return;
+  noCurrentProd=p;noSelectedSize=null;
+  document.getElementById('no-prod-search').value=p.name;
+  document.getElementById('no-prod-dropdown').classList.remove('open');
+  const sp=document.getElementById('no-size-picker');
+  if(p.variants&&p.variants.length){
+    const available=p.variants.filter(v=>v.stock>0);
+    if(!available.length){toast('All variants are out of stock');return;}
+    sp.style.display='';
+    sp.innerHTML=`<div class="size-picker-wrap">
+      <div class="size-picker-label">Select ${p.cat==='clothes'?'Size':'Option'}</div>
+      <div class="size-picker-btns">
+        ${available.map(v=>`<button class="sp-btn" onclick="selectOrderSize('${v.name}',this)">${v.name} <span style="color:var(--muted);font-size:10px">(${v.stock})</span></button>`).join('')}
+      </div>
+      <button class="act-btn success" style="width:100%;margin-top:8px;justify-content:center;" onclick="confirmAddOrderItem()">+ Add to Order</button>
+    </div>`;
+  } else {
+    sp.style.display='none';
+    noSelectedSize='-';
+    confirmAddOrderItem();
+  }
+}
+function selectOrderSize(name, el){
+  noSelectedSize=name;
+  document.querySelectorAll('.sp-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+function confirmAddOrderItem(){
+  if(!noCurrentProd){toast('Select a product first');return;}
+  if(noCurrentProd.variants&&noCurrentProd.variants.length&&!noSelectedSize){toast('Please select a size/option');return;}
+  const p=noCurrentProd;
+  const size=noSelectedSize||'-';
+  const existing=newOrderItems.find(i=>i.id===p.id&&i.size===size);
+  if(existing){existing.qty++;}
+  else{newOrderItems.push({id:p.id,name:p.name,size,price:p.price,qty:1});}
+  noCurrentProd=null;noSelectedSize=null;
+  document.getElementById('no-prod-search').value='';
+  document.getElementById('no-size-picker').style.display='none';
+  document.getElementById('no-size-picker').innerHTML='';
+  renderNewOrderItems();updateOrderTotal();
+}
+function renderNewOrderItems(){
+  const wrap=document.getElementById('no-items-builder');
+  const list=document.getElementById('no-items-list');
+  if(!newOrderItems.length){wrap.style.display='none';return;}
+  wrap.style.display='';
+  const subtotal=newOrderItems.reduce((a,i)=>a+i.price*i.qty,0);
+  list.innerHTML=newOrderItems.map((item,idx)=>`
+    <div class="oib-row">
+      <span class="oib-name">${item.name}</span>
+      ${item.size&&item.size!=='-'?`<span class="oib-size">${item.size}</span>`:''}
+      <input class="oib-qty" type="number" min="1" value="${item.qty}" onchange="updateItemQty(${idx},this.value)"/>
+      <span class="oib-price">${item.price*item.qty} TND</span>
+      <button class="oib-del" onclick="removeOrderItem(${idx})">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>`).join('')+`<div class="oib-total-row"><span>Products subtotal</span><span style="color:var(--y)">${subtotal} TND</span></div>`;
+}
+function updateItemQty(idx,val){newOrderItems[idx].qty=Math.max(1,parseInt(val)||1);renderNewOrderItems();updateOrderTotal();}
+function removeOrderItem(idx){newOrderItems.splice(idx,1);renderNewOrderItems();updateOrderTotal();}
+function updateOrderTotal(){
+  const sub=newOrderItems.reduce((a,i)=>a+i.price*i.qty,0);
+  const del=parseInt(document.getElementById('no-delivery').value)||0;
+  document.getElementById('no-subtotal').textContent=sub+' TND';
+  document.getElementById('no-delivery-display').textContent=del+' TND';
+  document.getElementById('no-total').textContent=(sub+del)+' TND';
+}
+function saveNewOrder(){
+  const name=document.getElementById('no-name').value.trim();
+  const phone=document.getElementById('no-phone').value.trim();
+  const city=document.getElementById('no-city').value.trim();
+  if(!name||!phone||!city){toast('Please fill customer name, phone and city');return;}
+  if(!newOrderItems.length){toast('Add at least one product');return;}
+  const del=parseInt(document.getElementById('no-delivery').value)||0;
+  const sub=newOrderItems.reduce((a,i)=>a+i.price*i.qty,0);
+  const newId='#IG-'+(Math.max(...ORDERS.map(o=>parseInt(o.id.replace('#IG-',''),10)),0)+1).toString().padStart(4,'0');
+  const today=new Date().toISOString().split('T')[0];
+  ORDERS.unshift({id:newId,customer:name,phone:phone.replace(/\s+/g,''),city,items:newOrderItems.map(i=>({name:i.name,size:i.size||'-',qty:i.qty,price:i.price})),total:sub+del,status:'pending',date:today});
+  // update or add customer
+  const existing=CUSTOMERS.find(c=>c.phone.replace(/\D/g,'')=== phone.replace(/\D/g,''));
+  if(existing){existing.orders++;existing.spent+=sub+del;}
+  else CUSTOMERS.push({id:Date.now(),name,phone:phone.replace(/\s+/g,''),city,orders:1,spent:sub+del,joined:new Date().toLocaleDateString('en-GB',{month:'short',year:'numeric'})});
+  closeModal('modal-new-order');syncData();toast(`Order ${newId} created ✅`);
+  renderDashboard();if(currentPage==='orders')renderOrders();
+}
+
+// close dropdown when clicking outside
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.prod-search-wrap')&&!e.target.closest('#no-size-picker')){
+    document.getElementById('no-prod-dropdown')?.classList.remove('open');
+  }
+});
+
+let toastTimer;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded',()=>{
+  loadData();
+  loadSettingsForm();
+  renderDashboard();
+});
+</script>
+</body>
+</html>
